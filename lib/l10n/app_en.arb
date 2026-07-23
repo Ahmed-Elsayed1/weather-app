@@ -1,0 +1,49 @@
+{
+  "@@locale": "en",
+  "appTitle": "Weather App",
+  "appSubtitle": "Check current weather for any city",
+  "cityNameLabel": "Enter city name",
+  "cityNameHint": "Cairo, London, New York",
+  "searchButton": "Search",
+  "emptyCityError": "Please enter a city name.",
+  "emptyStateTitle": "Search for a city",
+  "emptyInstruction": "Enter a city name above to see the current weather.",
+  "invalidCityTitle": "City not found",
+  "invalidCityError": "We couldn't find that city. Check the spelling and try again.",
+  "networkErrorTitle": "Request failed",
+  "networkError": "Unable to load weather. Check your internet connection and try again.",
+  "serviceErrorTitle": "Weather unavailable",
+  "serviceError": "The weather service is unavailable. Please try again.",
+  "retryButton": "Retry",
+  "loadingWeather": "Fetching weather data...",
+  "loadingSubtitle": "Please wait",
+  "savedDataTitle": "Saved Weather",
+  "offlineModeTitle": "Offline Mode",
+  "cachedStartupMessage": "Showing last saved data",
+  "cachedOfflineMessage": "Showing last saved data",
+  "cachedServiceMessage": "Showing last saved data while the service is unavailable",
+  "lastUpdated": "Last updated: {timestamp}",
+  "@lastUpdated": {
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "temperatureCelsius": "{temperature}°C",
+  "@temperatureCelsius": {
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherIconLabel": "Weather condition: {description}",
+  "@weatherIconLabel": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  }
+}

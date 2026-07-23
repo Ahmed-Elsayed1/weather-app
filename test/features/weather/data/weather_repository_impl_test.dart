@@ -1,0 +1,135 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:weather_app/core/error/network_exception.dart';
+import 'package:weather_app/core/error/weather_failure.dart';
+import 'package:weather_app/features/weather/data/data_sources/weather_local_data_source.dart';
+import 'package:weather_app/features/weather/data/data_sources/weather_remote_data_source.dart';
+import 'package:weather_app/features/weather/data/models/weather_api_response.dart';
+import 'package:weather_app/features/weather/data/repositories/weather_repository_impl.dart';
+import 'package:weather_app/features/weather/domain/entities/current_weather.dart';
+import 'package:weather_app/features/weather/domain/entities/weather_result.dart';
+
+class _MockRemoteDataSource extends Mock implements WeatherRemoteDataSource {}
+
+class _MockLocalDataSource extends Mock implements WeatherLocalDataSource {}
+
+void main() {
+  const response = WeatherApiResponse(
+    cityName: 'Cairo',
+    temperatureCelsius: 26,
+    description: 'Sunny',
+    iconUrl: 'https://cdn.weatherapi.com/icon.png',
+  );
+  final now = DateTime.utc(2026, 7, 22, 16, 30);
+  final cachedWeather = CurrentWeather(
+    cityName: 'Cairo',
+    temperatureCelsius: 24,
+    description: 'Cloudy',
+    iconUrl: 'https://cdn.weatherapi.com/cached.png',
+    fetchedAt: DateTime.utc(2026, 7, 21, 12),
+  );
+
+  late WeatherRemoteDataSource remoteDataSource;
+  late WeatherLocalDataSource localDataSource;
+  late WeatherRepositoryImpl repository;
+
+  setUpAll(() {
+    registerFallbackValue(cachedWeather);
+  });
+
+  setUp(() {
+    remoteDataSource = _MockRemoteDataSource();
+    localDataSource = _MockLocalDataSource();
+    repository = WeatherRepositoryImpl(
+      remoteDataSource: remoteDataSource,
+      localDataSource: localDataSource,
+      now: () => now,
+    );
+  });
+
+  test('returns fresh weather and writes it to cache', () async {
+    when(
+      () => remoteDataSource.getCurrentWeather('Cairo'),
+    ).thenAnswer((_) async => response);
+    when(() => localDataSource.cacheWeather(any())).thenAnswer((_) async {});
+
+    final result = await repository.getCurrentWeather('Cairo');
+
+    expect(result.type, WeatherResultType.fresh);
+    expect(
+      result.weather,
+      CurrentWeather(
+        cityName: 'Cairo',
+        temperatureCelsius: 26,
+        description: 'Sunny',
+        iconUrl: 'https://cdn.weatherapi.com/icon.png',
+        fetchedAt: now,
+      ),
+    );
+    verify(() => localDataSource.cacheWeather(result.weather!)).called(1);
+  });
+
+  test('cache write failure does not hide fresh weather', () async {
+    when(
+      () => remoteDataSource.getCurrentWeather('Cairo'),
+    ).thenAnswer((_) async => response);
+    when(
+      () => localDataSource.cacheWeather(any()),
+    ).thenThrow(Exception('disk unavailable'));
+
+    final result = await repository.getCurrentWeather('Cairo');
+
+    expect(result.type, WeatherResultType.fresh);
+    expect(result.weather?.cityName, 'Cairo');
+  });
+
+  test('network failure returns cached weather when available', () async {
+    when(
+      () => remoteDataSource.getCurrentWeather('Cairo'),
+    ).thenThrow(const NetworkException());
+    when(
+      () => localDataSource.getCachedWeather(),
+    ).thenAnswer((_) async => cachedWeather);
+
+    final result = await repository.getCurrentWeather('Cairo');
+
+    expect(result, WeatherResult.cached(cachedWeather, WeatherFailure.network));
+  });
+
+  test('network failure without cache returns network failure', () async {
+    when(
+      () => remoteDataSource.getCurrentWeather('Cairo'),
+    ).thenThrow(const NetworkException());
+    when(
+      () => localDataSource.getCachedWeather(),
+    ).thenAnswer((_) async => null);
+
+    final result = await repository.getCurrentWeather('Cairo');
+
+    expect(result, const WeatherResult.failure(WeatherFailure.network));
+  });
+
+  test('invalid city never reads unrelated cached weather', () async {
+    when(
+      () => remoteDataSource.getCurrentWeather('Invalid'),
+    ).thenThrow(const WeatherRemoteException(WeatherRemoteFailure.invalidCity));
+
+    final result = await repository.getCurrentWeather('Invalid');
+
+    expect(result, const WeatherResult.failure(WeatherFailure.invalidCity));
+    verifyNever(() => localDataSource.getCachedWeather());
+  });
+
+  test('service failure is mapped and uses cache when available', () async {
+    when(
+      () => remoteDataSource.getCurrentWeather('Cairo'),
+    ).thenThrow(const WeatherRemoteException(WeatherRemoteFailure.service));
+    when(
+      () => localDataSource.getCachedWeather(),
+    ).thenAnswer((_) async => cachedWeather);
+
+    final result = await repository.getCurrentWeather('Cairo');
+
+    expect(result, WeatherResult.cached(cachedWeather, WeatherFailure.service));
+  });
+}
