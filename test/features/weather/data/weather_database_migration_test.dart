@@ -8,7 +8,7 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   test(
-    'version 1 upgrades to version 2 without dropping existing tables',
+    'version 2 upgrades to version 3 without losing cached weather',
     () async {
       final tempDirectory = await Directory.systemTemp.createTemp(
         'weather_database_migration_',
@@ -17,27 +17,35 @@ void main() {
           '${tempDirectory.path}${Platform.pathSeparator}weather.db';
 
       try {
-        final versionOne = await databaseFactoryFfi.openDatabase(
+        final versionTwo = await databaseFactoryFfi.openDatabase(
           databasePath,
           options: OpenDatabaseOptions(
-            version: 1,
+            version: 2,
             onCreate: (database, version) async {
               await database.execute('''
-              CREATE TABLE sync_metadata (
-                key TEXT PRIMARY KEY,
-                value TEXT
+              CREATE TABLE ${AppDatabase.cachedWeatherTable} (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                city_name TEXT NOT NULL,
+                temperature_c REAL NOT NULL,
+                description TEXT NOT NULL,
+                icon_url TEXT,
+                fetched_at TEXT NOT NULL
               )
             ''');
-              await database.insert('sync_metadata', {
-                'key': 'existing',
-                'value': 'preserved',
+              await database.insert(AppDatabase.cachedWeatherTable, {
+                'id': 1,
+                'city_name': 'Cairo',
+                'temperature_c': 26,
+                'description': 'Sunny',
+                'icon_url': null,
+                'fetched_at': '2026-07-22T16:30:00.000Z',
               });
             },
           ),
         );
-        await versionOne.close();
+        await versionTwo.close();
 
-        final versionTwo = await databaseFactoryFfi.openDatabase(
+        final versionThree = await databaseFactoryFfi.openDatabase(
           databasePath,
           options: OpenDatabaseOptions(
             version: AppDatabase.version,
@@ -45,18 +53,25 @@ void main() {
           ),
         );
 
-        final legacyRows = await versionTwo.query('sync_metadata');
-        final weatherTables = await versionTwo.rawQuery(
-          'SELECT name FROM sqlite_master WHERE type = ? AND name = ?',
-          ['table', AppDatabase.cachedWeatherTable],
+        final cachedRows = await versionThree.query(
+          AppDatabase.cachedWeatherTable,
         );
+        final columns = await versionThree.rawQuery(
+          'PRAGMA table_info(${AppDatabase.cachedWeatherTable})',
+        );
+        final columnNames =
+            columns.map((column) => column['name']).whereType<String>().toSet();
 
-        expect(legacyRows, [
-          {'key': 'existing', 'value': 'preserved'},
-        ]);
-        expect(weatherTables, isNotEmpty);
+        expect(AppDatabase.version, 3);
+        expect(cachedRows.single['city_name'], 'Cairo');
+        expect(columnNames, contains('country'));
+        expect(columnNames, contains('feels_like_c'));
+        expect(columnNames, contains('humidity'));
+        expect(columnNames, contains('wind_kph'));
+        expect(columnNames, contains('pressure_mb'));
+        expect(columnNames, contains('observed_at'));
 
-        await versionTwo.close();
+        await versionThree.close();
       } finally {
         await tempDirectory.delete(recursive: true);
       }

@@ -99,22 +99,16 @@ abstract class AppLocalizations {
   /// **'Weather App'**
   String get appTitle;
 
-  /// No description provided for @appSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Check current weather for any city'**
-  String get appSubtitle;
-
   /// No description provided for @cityNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Enter city name'**
+  /// **'City name'**
   String get cityNameLabel;
 
   /// No description provided for @cityNameHint.
   ///
   /// In en, this message translates to:
-  /// **'Cairo, London, New York'**
+  /// **'Enter a city, e.g. Cairo'**
   String get cityNameHint;
 
   /// No description provided for @searchButton.
@@ -138,8 +132,38 @@ abstract class AppLocalizations {
   /// No description provided for @emptyInstruction.
   ///
   /// In en, this message translates to:
-  /// **'Enter a city name above to see the current weather.'**
+  /// **'Enter a city name to see the current weather.'**
   String get emptyInstruction;
+
+  /// No description provided for @searchIllustrationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather search illustration'**
+  String get searchIllustrationLabel;
+
+  /// No description provided for @loadingWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching weather data...'**
+  String get loadingWeather;
+
+  /// No description provided for @loadingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait'**
+  String get loadingSubtitle;
+
+  /// No description provided for @tipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip'**
+  String get tipTitle;
+
+  /// No description provided for @loadingTipMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure the city name is spelled correctly.'**
+  String get loadingTipMessage;
 
   /// No description provided for @invalidCityTitle.
   ///
@@ -150,8 +174,20 @@ abstract class AppLocalizations {
   /// No description provided for @invalidCityError.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t find that city. Check the spelling and try again.'**
-  String get invalidCityError;
+  /// **'We couldn\'t find weather data for \"{city}\".'**
+  String invalidCityError(String city);
+
+  /// No description provided for @invalidCityGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the spelling and try again.'**
+  String get invalidCityGuidance;
+
+  /// No description provided for @invalidCityTipMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a valid city name like Cairo, London, New York.'**
+  String get invalidCityTipMessage;
 
   /// No description provided for @networkErrorTitle.
   ///
@@ -183,18 +219,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retryButton;
 
-  /// No description provided for @loadingWeather.
-  ///
-  /// In en, this message translates to:
-  /// **'Fetching weather data...'**
-  String get loadingWeather;
-
-  /// No description provided for @loadingSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Please wait'**
-  String get loadingSubtitle;
-
   /// No description provided for @savedDataTitle.
   ///
   /// In en, this message translates to:
@@ -206,6 +230,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline Mode'**
   String get offlineModeTitle;
+
+  /// No description provided for @offlineModeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing last saved data'**
+  String get offlineModeMessage;
+
+  /// No description provided for @offlineDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Data'**
+  String get offlineDataTitle;
+
+  /// No description provided for @offlineDataMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re seeing last saved data'**
+  String get offlineDataMessage;
 
   /// No description provided for @cachedStartupMessage.
   ///
@@ -225,6 +267,18 @@ abstract class AppLocalizations {
   /// **'Showing last saved data while the service is unavailable'**
   String get cachedServiceMessage;
 
+  /// No description provided for @dataUpdatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data updated'**
+  String get dataUpdatedTitle;
+
+  /// No description provided for @dataUpdatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest weather information'**
+  String get dataUpdatedMessage;
+
   /// No description provided for @lastUpdated.
   ///
   /// In en, this message translates to:
@@ -236,6 +290,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{temperature}°C'**
   String temperatureCelsius(String temperature);
+
+  /// No description provided for @feelsLikeTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Feels like {temperature}°C'**
+  String feelsLikeTemperature(String temperature);
+
+  /// No description provided for @humidityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Humidity'**
+  String get humidityLabel;
+
+  /// No description provided for @humidityValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{humidity}%'**
+  String humidityValue(String humidity);
+
+  /// No description provided for @windLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind'**
+  String get windLabel;
+
+  /// No description provided for @windValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{wind} km/h'**
+  String windValue(String wind);
+
+  /// No description provided for @pressureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressure'**
+  String get pressureLabel;
+
+  /// No description provided for @pressureValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{pressure} mb'**
+  String pressureValue(String pressure);
+
+  /// No description provided for @lastUpdatedMetricLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get lastUpdatedMetricLabel;
 
   /// No description provided for @weatherIconLabel.
   ///

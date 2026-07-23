@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -12,6 +13,7 @@ import '../widgets/current_weather_card.dart';
 import '../widgets/weather_empty_view.dart';
 import '../widgets/weather_error_view.dart';
 import '../widgets/weather_loading_view.dart';
+import '../widgets/weather_notice.dart';
 
 class WeatherPage extends StatefulWidget {
   const WeatherPage({super.key});
@@ -22,11 +24,20 @@ class WeatherPage extends StatefulWidget {
 
 class _WeatherPageState extends State<WeatherPage> {
   final TextEditingController _cityController = TextEditingController();
+  bool _hasUserEdited = false;
+  bool _isApplyingControllerText = false;
 
   @override
   void dispose() {
     _cityController.dispose();
     super.dispose();
+  }
+
+  void _handleInputChanged(String _) {
+    if (!_isApplyingControllerText) {
+      _hasUserEdited = true;
+    }
+    context.read<WeatherCubit>().clearInputValidation();
   }
 
   void _submit() {
@@ -47,165 +58,219 @@ class _WeatherPageState extends State<WeatherPage> {
     cubit.retry();
   }
 
+  void _syncControllerText(WeatherState state) {
+    final weather = state.weather;
+    final shouldUseCachedCity = state.status == WeatherStatus.cachedSuccess &&
+        weather != null &&
+        !_hasUserEdited &&
+        _cityController.text.trim().isEmpty;
+    final submittedQuery = state.submittedQuery;
+    final shouldUseSubmittedQuery = submittedQuery != null &&
+        submittedQuery.isNotEmpty &&
+        !_hasUserEdited &&
+        _cityController.text.trim().isEmpty;
+
+    String? nextText;
+    if (shouldUseCachedCity) {
+      nextText = weather.cityName;
+    } else if (shouldUseSubmittedQuery) {
+      nextText = submittedQuery;
+    }
+
+    if (nextText == null || nextText == _cityController.text) {
+      return;
+    }
+
+    _isApplyingControllerText = true;
+    _cityController.value = TextEditingValue(
+      text: nextText,
+      selection: TextSelection.collapsed(offset: nextText.length),
+    );
+    _isApplyingControllerText = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
 
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFEAF3FF),
-              Color(0xFFF8FBFF),
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxWidth < 360;
-              final horizontalPadding = compact ? AppSpacing.md : AppSpacing.lg;
-              final verticalPadding =
-                  constraints.maxHeight < 640 ? AppSpacing.md : AppSpacing.lg;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFEAF3FF),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: BlocConsumer<WeatherCubit, WeatherState>(
+                  listener: (context, state) => _syncControllerText(state),
+                  builder: (context, state) {
+                    final isLoading = state.status == WeatherStatus.loading;
+                    final fieldError =
+                        state.status == WeatherStatus.invalidInput
+                            ? localizations.emptyCityError
+                            : null;
 
-              return SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
-                  vertical: verticalPadding,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: BlocBuilder<WeatherCubit, WeatherState>(
-                      builder: (context, state) {
-                        final isLoading = state.status == WeatherStatus.loading;
-                        final fieldError =
-                            state.status == WeatherStatus.invalidInput
-                                ? localizations.emptyCityError
-                                : null;
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _WeatherHeader(
-                              title: localizations.appTitle,
-                              subtitle: localizations.appSubtitle,
-                              child: CitySearchForm(
+                    return DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0xFF2F7DF6),
+                            Color(0xFF0F55D9),
+                          ],
+                        ),
+                      ),
+                      child: SafeArea(
+                        bottom: false,
+                        child: CustomScrollView(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: _WeatherTopArea(
+                                state: state,
                                 controller: _cityController,
-                                label: localizations.cityNameLabel,
-                                hint: localizations.cityNameHint,
-                                buttonLabel: localizations.searchButton,
-                                errorText: fieldError,
+                                fieldError: fieldError,
                                 isLoading: isLoading,
-                                onChanged: (_) => context
-                                    .read<WeatherCubit>()
-                                    .clearInputValidation(),
+                                onChanged: _handleInputChanged,
                                 onSubmitted: (_) => _submit(),
                                 onSearch: _submit,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.lg),
-                            _WeatherResultArea(
-                              state: state,
-                              onRetry: _retry,
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: _WeatherContentPanel(
+                                child: _WeatherResultArea(
+                                  state: state,
+                                  onRetry: _retry,
+                                ),
+                              ),
                             ),
                           ],
-                        );
-                      },
-                    ),
-                  ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-class _WeatherHeader extends StatelessWidget {
-  const _WeatherHeader({
-    required this.title,
-    required this.subtitle,
-    required this.child,
+class _WeatherTopArea extends StatelessWidget {
+  const _WeatherTopArea({
+    required this.state,
+    required this.controller,
+    required this.fieldError,
+    required this.isLoading,
+    required this.onChanged,
+    required this.onSubmitted,
+    required this.onSearch,
   });
 
-  final String title;
-  final String subtitle;
-  final Widget child;
+  final WeatherState state;
+  final TextEditingController controller;
+  final String? fieldError;
+  final bool isLoading;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final localizations = AppLocalizations.of(context);
+    final showCachedBanner = state.status == WeatherStatus.cachedSuccess;
 
-    return Container(
-      padding: AppSpacing.card,
-      decoration: const BoxDecoration(
-        borderRadius: AppRadius.extraLarge,
-        boxShadow: AppShadows.card,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2F7DF6),
-            Color(0xFF0F55D9),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: AppRadius.large,
-                ),
-                child: const Icon(
-                  Icons.wb_cloudy_outlined,
-                  color: Colors.white,
-                  size: 34,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onPrimary.withValues(alpha: 0.88),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          if (showCachedBanner)
+            CachedWeatherBanner(
+              title: _cachedTitle(localizations, state.failure),
+              message: _cachedMessage(localizations, state.failure),
+            )
+          else
+            Text(
+              localizations.appTitle,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  ),
+              textAlign: TextAlign.center,
+            ),
           const SizedBox(height: AppSpacing.lg),
-          child,
+          CitySearchForm(
+            controller: controller,
+            label: localizations.cityNameLabel,
+            hint: localizations.cityNameHint,
+            buttonLabel: localizations.searchButton,
+            errorText: fieldError,
+            isLoading: isLoading,
+            onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            onSearch: onSearch,
+          ),
         ],
       ),
+    );
+  }
+
+  String _cachedMessage(
+    AppLocalizations localizations,
+    WeatherFailure? failure,
+  ) {
+    if (failure == WeatherFailure.service) {
+      return localizations.cachedServiceMessage;
+    }
+    if (failure == WeatherFailure.network) {
+      return localizations.cachedOfflineMessage;
+    }
+    return localizations.cachedStartupMessage;
+  }
+
+  String _cachedTitle(
+    AppLocalizations localizations,
+    WeatherFailure? failure,
+  ) {
+    return failure == null
+        ? localizations.savedDataTitle
+        : localizations.offlineModeTitle;
+  }
+}
+
+class _WeatherContentPanel extends StatelessWidget {
+  const _WeatherContentPanel({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+      ),
+      child: child,
     );
   }
 }
@@ -230,38 +295,35 @@ class _WeatherResultArea extends StatelessWidget {
           child: WeatherLoadingView(
             title: localizations.loadingWeather,
             subtitle: localizations.loadingSubtitle,
+            tipTitle: localizations.tipTitle,
+            tipMessage: localizations.loadingTipMessage,
           ),
         );
       case WeatherStatus.success:
-        return _weatherCard();
-      case WeatherStatus.cachedSuccess:
-        return _cachedWeather(context);
-      case WeatherStatus.error:
-        return WeatherErrorView(
-          title: _failureTitle(localizations, state.failure),
-          message: _failureMessage(localizations, state.failure),
-          retryLabel:
-              _isRetryable(state.failure) ? localizations.retryButton : null,
-          onRetry: _isRetryable(state.failure) ? onRetry : null,
+        return _weatherCard(
+          localizations.dataUpdatedTitle,
+          localizations.dataUpdatedMessage,
+          WeatherNoticeStyle.success,
         );
+      case WeatherStatus.cachedSuccess:
+        return _cachedWeatherCard(context);
+      case WeatherStatus.error:
+        return _errorView(context);
       case WeatherStatus.invalidInput:
       case WeatherStatus.initial:
-        return WeatherEmptyView(
-          title: localizations.emptyStateTitle,
-          message: localizations.emptyInstruction,
+        return Center(
+          child: SingleChildScrollView(
+            child: WeatherEmptyView(
+              title: localizations.emptyStateTitle,
+              message: localizations.emptyInstruction,
+              imageLabel: localizations.searchIllustrationLabel,
+            ),
+          ),
         );
     }
   }
 
-  Widget _weatherCard() {
-    final weather = state.weather;
-    if (weather == null) {
-      return const SizedBox.shrink();
-    }
-    return CurrentWeatherCard(weather: weather);
-  }
-
-  Widget _cachedWeather(BuildContext context) {
+  Widget _cachedWeatherCard(BuildContext context) {
     final weather = state.weather;
     if (weather == null) {
       return const SizedBox.shrink();
@@ -272,18 +334,51 @@ class _WeatherResultArea extends StatelessWidget {
     final timestamp = DateFormat.yMMMd(
       locale,
     ).add_jm().format(weather.fetchedAt.toLocal());
+    final message = '${localizations.offlineDataMessage}\n'
+        '${localizations.lastUpdated(timestamp)}';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CachedWeatherBanner(
-          title: _cachedTitle(localizations, state.failure),
-          message: _cachedMessage(localizations, state.failure),
-          lastUpdatedLabel: localizations.lastUpdated(timestamp),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        CurrentWeatherCard(weather: weather),
-      ],
+    return CurrentWeatherCard(
+      weather: weather,
+      noticeTitle: localizations.offlineDataTitle,
+      noticeMessage: message,
+      noticeStyle: WeatherNoticeStyle.warning,
+    );
+  }
+
+  Widget _weatherCard(
+    String noticeTitle,
+    String noticeMessage,
+    WeatherNoticeStyle noticeStyle,
+  ) {
+    final weather = state.weather;
+    if (weather == null) {
+      return const SizedBox.shrink();
+    }
+
+    return CurrentWeatherCard(
+      weather: weather,
+      noticeTitle: noticeTitle,
+      noticeMessage: noticeMessage,
+      noticeStyle: noticeStyle,
+    );
+  }
+
+  Widget _errorView(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    final failure = state.failure;
+    final isInvalidCity = failure == WeatherFailure.invalidCity;
+
+    return WeatherErrorView(
+      title: _failureTitle(localizations, failure),
+      message: isInvalidCity
+          ? localizations.invalidCityError(state.submittedQuery ?? '')
+          : _failureMessage(localizations, failure),
+      secondaryMessage:
+          isInvalidCity ? localizations.invalidCityGuidance : null,
+      tipTitle: isInvalidCity ? localizations.tipTitle : null,
+      tipMessage: isInvalidCity ? localizations.invalidCityTipMessage : null,
+      retryLabel: _isRetryable(failure) ? localizations.retryButton : null,
+      onRetry: _isRetryable(failure) ? onRetry : null,
     );
   }
 
@@ -291,27 +386,6 @@ class _WeatherResultArea extends StatelessWidget {
     return failure == WeatherFailure.network ||
         failure == WeatherFailure.service ||
         failure == null;
-  }
-
-  String _cachedMessage(
-    AppLocalizations localizations,
-    WeatherFailure? failure,
-  ) {
-    if (failure == WeatherFailure.service) {
-      return localizations.cachedServiceMessage;
-    }
-    return failure == WeatherFailure.network
-        ? localizations.cachedOfflineMessage
-        : localizations.cachedStartupMessage;
-  }
-
-  String _cachedTitle(
-    AppLocalizations localizations,
-    WeatherFailure? failure,
-  ) {
-    return failure == WeatherFailure.network
-        ? localizations.offlineModeTitle
-        : localizations.savedDataTitle;
   }
 
   String _failureTitle(
@@ -335,7 +409,7 @@ class _WeatherResultArea extends StatelessWidget {
   ) {
     switch (failure) {
       case WeatherFailure.invalidCity:
-        return localizations.invalidCityError;
+        return localizations.invalidCityGuidance;
       case WeatherFailure.network:
         return localizations.networkError;
       case WeatherFailure.service:

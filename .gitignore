@@ -34,6 +34,7 @@ migrate_working_dir/
 .pub/
 /build/
 **/build/
+tmp/
 
 # Symbolication related
 app.*.symbols

@@ -28,61 +28,47 @@ class CitySearchForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final useInlineLayout = constraints.maxWidth >= 560;
-        final field = TextField(
-          key: const Key('city_search_field'),
-          controller: controller,
-          textInputAction: TextInputAction.search,
-          autocorrect: false,
-          decoration: InputDecoration(
-            labelText: label,
-            hintText: hint,
-            errorText: errorText,
-            prefixIcon: const Icon(Icons.search),
-          ),
-          onChanged: onChanged,
-          onSubmitted: isLoading ? null : onSubmitted,
-        );
-        final button = FilledButton(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            return TextField(
+              key: const Key('city_search_field'),
+              controller: controller,
+              textInputAction: TextInputAction.search,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: label,
+                hintText: hint,
+                errorText: errorText,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: value.text.isEmpty
+                    ? null
+                    : IconButton(
+                        key: const Key('city_search_clear_button'),
+                        tooltip: MaterialLocalizations.of(context)
+                            .deleteButtonTooltip,
+                        onPressed: () {
+                          controller.clear();
+                          onChanged('');
+                        },
+                        icon: const Icon(Icons.cancel_outlined),
+                      ),
+              ),
+              onChanged: onChanged,
+              onSubmitted: isLoading ? null : onSubmitted,
+            );
+          },
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FilledButton(
           key: const Key('weather_search_button'),
           onPressed: isLoading ? null : onSearch,
-          child: isLoading
-              ? const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.search),
-                    const SizedBox(width: AppSpacing.sm),
-                    Flexible(child: Text(buttonLabel)),
-                  ],
-                ),
-        );
-
-        if (!useInlineLayout) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              field,
-              const SizedBox(height: AppSpacing.md),
-              button,
-            ],
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: field),
-            const SizedBox(width: AppSpacing.md),
-            SizedBox(width: 144, child: button),
-          ],
-        );
-      },
+          child: Text(buttonLabel),
+        ),
+      ],
     );
   }
 }

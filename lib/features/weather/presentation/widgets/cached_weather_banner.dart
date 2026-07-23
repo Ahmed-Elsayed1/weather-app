@@ -6,27 +6,27 @@ class CachedWeatherBanner extends StatelessWidget {
   const CachedWeatherBanner({
     required this.title,
     required this.message,
-    required this.lastUpdatedLabel,
     super.key,
   });
 
   final String title;
   final String message;
-  final String lastUpdatedLabel;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     const amber = Color(0xFFFFB020);
 
     return Container(
       key: const Key('cached_weather_banner'),
       width: double.infinity,
-      padding: AppSpacing.panel,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
-        color: amber.withValues(alpha: 0.12),
-        borderRadius: AppRadius.large,
+        color: const Color(0xFFFFF7E3),
+        borderRadius: AppRadius.medium,
         border: Border.all(color: amber.withValues(alpha: 0.45)),
       ),
       child: Row(
@@ -51,15 +51,9 @@ class CachedWeatherBanner extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   message,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  lastUpdatedLabel,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                    color: const Color(0xFF3D3324),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],

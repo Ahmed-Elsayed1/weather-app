@@ -6,7 +6,7 @@ class AppConfig {
   }) : weatherApiKey = _requireApiKey(weatherApiKey);
 
   factory AppConfig.fromEnvironment() {
-    const weatherApiKey = 'REDACTED';
+    const weatherApiKey = String.fromEnvironment('WEATHER_API_KEY');
     return AppConfig(weatherApiKey: weatherApiKey);
   }
 

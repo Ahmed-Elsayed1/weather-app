@@ -36,8 +36,19 @@ void main() {
     final result = await dataSource.getCurrentWeather('Cairo');
 
     expect(result.cityName, 'Cairo');
+    expect(result.country, 'Egypt');
     expect(result.temperatureCelsius, 26.5);
+    expect(result.feelsLikeCelsius, 28);
+    expect(result.humidityPercent, 40);
+    expect(result.windKph, 18);
+    expect(result.pressureMb, 1015);
     expect(result.description, 'Partly cloudy');
+    expect(
+        result.observedAt,
+        DateTime.fromMillisecondsSinceEpoch(
+          1721665800 * 1000,
+          isUtc: true,
+        ));
     expect(
       result.iconUrl,
       'https://cdn.weatherapi.com/weather/64x64/day/116.png',
@@ -116,9 +127,14 @@ void main() {
 http.Response _successResponse() {
   return http.Response('''
     {
-      "location": {"name": "Cairo"},
+      "location": {"name": "Cairo", "country": "Egypt"},
       "current": {
         "temp_c": 26.5,
+        "feelslike_c": 28,
+        "humidity": 40,
+        "wind_kph": 18,
+        "pressure_mb": 1015,
+        "last_updated_epoch": 1721665800,
         "condition": {
           "text": "Partly cloudy",
           "icon": "//cdn.weatherapi.com/weather/64x64/day/116.png"

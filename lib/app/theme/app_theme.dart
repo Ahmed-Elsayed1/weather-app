@@ -25,21 +25,29 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colorScheme.surface,
-        border: const OutlineInputBorder(borderRadius: AppRadius.large),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.large,
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
+        border: const OutlineInputBorder(borderRadius: AppRadius.medium),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: AppRadius.medium,
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: AppRadius.large,
+          borderRadius: AppRadius.medium,
           borderSide: BorderSide(color: colorScheme.primary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: AppRadius.medium,
+          borderSide: BorderSide(color: colorScheme.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: AppRadius.medium,
+          borderSide: BorderSide(color: colorScheme.error, width: 2),
         ),
         contentPadding: AppSpacing.panel,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.large),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.medium),
         ),
       ),
       cardTheme: const CardTheme(
@@ -47,7 +55,7 @@ abstract final class AppTheme {
         elevation: 2,
         shadowColor: Color(0x1A1E3A5F),
         color: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.extraLarge),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.medium),
       ),
     );
   }

@@ -21,14 +21,16 @@ final class WeatherState extends Equatable {
     this.status = WeatherStatus.initial,
     this.weather,
     this.failure,
+    this.submittedQuery,
   });
 
   final WeatherStatus status;
   final CurrentWeather? weather;
   final WeatherFailure? failure;
+  final String? submittedQuery;
 
   @override
-  List<Object?> get props => [status, weather, failure];
+  List<Object?> get props => [status, weather, failure, submittedQuery];
 }
 
 class WeatherCubit extends Cubit<WeatherState> {
@@ -54,7 +56,11 @@ class WeatherCubit extends Cubit<WeatherState> {
       return;
     }
     emit(
-      WeatherState(status: WeatherStatus.cachedSuccess, weather: cachedWeather),
+      WeatherState(
+        status: WeatherStatus.cachedSuccess,
+        weather: cachedWeather,
+        submittedQuery: cachedWeather.cityName,
+      ),
     );
   }
 
@@ -72,7 +78,7 @@ class WeatherCubit extends Cubit<WeatherState> {
 
     _lastValidCity = city;
     final operationId = ++_operationId;
-    emit(const WeatherState(status: WeatherStatus.loading));
+    emit(WeatherState(status: WeatherStatus.loading, submittedQuery: city));
 
     try {
       final result = await _getCurrentWeather(city);
@@ -86,6 +92,7 @@ class WeatherCubit extends Cubit<WeatherState> {
             WeatherState(
               status: WeatherStatus.success,
               weather: result.weather,
+              submittedQuery: city,
             ),
           );
         case WeatherResultType.cached:
@@ -94,6 +101,7 @@ class WeatherCubit extends Cubit<WeatherState> {
               status: WeatherStatus.cachedSuccess,
               weather: result.weather,
               failure: result.failure,
+              submittedQuery: city,
             ),
           );
         case WeatherResultType.failure:
@@ -101,15 +109,17 @@ class WeatherCubit extends Cubit<WeatherState> {
             WeatherState(
               status: WeatherStatus.error,
               failure: result.failure ?? WeatherFailure.service,
+              submittedQuery: city,
             ),
           );
       }
     } catch (_) {
       if (_canEmit(operationId)) {
         emit(
-          const WeatherState(
+          WeatherState(
             status: WeatherStatus.error,
             failure: WeatherFailure.service,
+            submittedQuery: city,
           ),
         );
       }
