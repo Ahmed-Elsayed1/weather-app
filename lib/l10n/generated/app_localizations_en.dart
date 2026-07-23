@@ -12,13 +12,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Weather App';
 
   @override
-  String get appSubtitle => 'Check current weather for any city';
+  String get cityNameLabel => 'City name';
 
   @override
-  String get cityNameLabel => 'Enter city name';
-
-  @override
-  String get cityNameHint => 'Cairo, London, New York';
+  String get cityNameHint => 'Enter a city, e.g. Cairo';
 
   @override
   String get searchButton => 'Search';
@@ -30,13 +27,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyStateTitle => 'Search for a city';
 
   @override
-  String get emptyInstruction => 'Enter a city name above to see the current weather.';
+  String get emptyInstruction => 'Enter a city name to see the current weather.';
+
+  @override
+  String get searchIllustrationLabel => 'Weather search illustration';
+
+  @override
+  String get loadingWeather => 'Fetching weather data...';
+
+  @override
+  String get loadingSubtitle => 'Please wait';
+
+  @override
+  String get tipTitle => 'Tip';
+
+  @override
+  String get loadingTipMessage => 'Make sure the city name is spelled correctly.';
 
   @override
   String get invalidCityTitle => 'City not found';
 
   @override
-  String get invalidCityError => 'We couldn\'t find that city. Check the spelling and try again.';
+  String invalidCityError(String city) {
+    return 'We couldn\'t find weather data for \"$city\".';
+  }
+
+  @override
+  String get invalidCityGuidance => 'Please check the spelling and try again.';
+
+  @override
+  String get invalidCityTipMessage => 'Try a valid city name like Cairo, London, New York.';
 
   @override
   String get networkErrorTitle => 'Request failed';
@@ -54,16 +74,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryButton => 'Retry';
 
   @override
-  String get loadingWeather => 'Fetching weather data...';
-
-  @override
-  String get loadingSubtitle => 'Please wait';
-
-  @override
   String get savedDataTitle => 'Saved Weather';
 
   @override
   String get offlineModeTitle => 'Offline Mode';
+
+  @override
+  String get offlineModeMessage => 'Showing last saved data';
+
+  @override
+  String get offlineDataTitle => 'Offline Data';
+
+  @override
+  String get offlineDataMessage => 'You\'re seeing last saved data';
 
   @override
   String get cachedStartupMessage => 'Showing last saved data';
@@ -75,6 +98,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cachedServiceMessage => 'Showing last saved data while the service is unavailable';
 
   @override
+  String get dataUpdatedTitle => 'Data updated';
+
+  @override
+  String get dataUpdatedMessage => 'Latest weather information';
+
+  @override
   String lastUpdated(String timestamp) {
     return 'Last updated: $timestamp';
   }
@@ -83,6 +112,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String temperatureCelsius(String temperature) {
     return '$temperature°C';
   }
+
+  @override
+  String feelsLikeTemperature(String temperature) {
+    return 'Feels like $temperature°C';
+  }
+
+  @override
+  String get humidityLabel => 'Humidity';
+
+  @override
+  String humidityValue(String humidity) {
+    return '$humidity%';
+  }
+
+  @override
+  String get windLabel => 'Wind';
+
+  @override
+  String windValue(String wind) {
+    return '$wind km/h';
+  }
+
+  @override
+  String get pressureLabel => 'Pressure';
+
+  @override
+  String pressureValue(String pressure) {
+    return '$pressure mb';
+  }
+
+  @override
+  String get lastUpdatedMetricLabel => 'Last updated';
 
   @override
   String weatherIconLabel(String description) {

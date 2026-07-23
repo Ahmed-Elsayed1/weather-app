@@ -14,18 +14,30 @@ class _MockRemoteDataSource extends Mock implements WeatherRemoteDataSource {}
 class _MockLocalDataSource extends Mock implements WeatherLocalDataSource {}
 
 void main() {
-  const response = WeatherApiResponse(
+  final response = WeatherApiResponse(
     cityName: 'Cairo',
+    country: 'Egypt',
     temperatureCelsius: 26,
     description: 'Sunny',
     iconUrl: 'https://cdn.weatherapi.com/icon.png',
+    feelsLikeCelsius: 28,
+    humidityPercent: 40,
+    windKph: 18,
+    pressureMb: 1015,
+    observedAt: DateTime.utc(2026, 7, 22, 15, 41),
   );
   final now = DateTime.utc(2026, 7, 22, 16, 30);
   final cachedWeather = CurrentWeather(
     cityName: 'Cairo',
+    country: 'Egypt',
     temperatureCelsius: 24,
     description: 'Cloudy',
     iconUrl: 'https://cdn.weatherapi.com/cached.png',
+    feelsLikeCelsius: 25,
+    humidityPercent: 55,
+    windKph: 12,
+    pressureMb: 1008,
+    observedAt: DateTime.utc(2026, 7, 21, 11, 30),
     fetchedAt: DateTime.utc(2026, 7, 21, 12),
   );
 
@@ -60,9 +72,15 @@ void main() {
       result.weather,
       CurrentWeather(
         cityName: 'Cairo',
+        country: 'Egypt',
         temperatureCelsius: 26,
         description: 'Sunny',
         iconUrl: 'https://cdn.weatherapi.com/icon.png',
+        feelsLikeCelsius: 28,
+        humidityPercent: 40,
+        windKph: 18,
+        pressureMb: 1015,
+        observedAt: DateTime.utc(2026, 7, 22, 15, 41),
         fetchedAt: now,
       ),
     );

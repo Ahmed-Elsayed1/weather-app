@@ -30,4 +30,6 @@ dev_dependencies:
 
 flutter:
   generate: true
+  assets:
+    - assets/images/weather_search_illustration.png
   uses-material-design: true

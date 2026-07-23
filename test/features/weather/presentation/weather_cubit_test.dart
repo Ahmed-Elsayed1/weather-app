@@ -17,8 +17,14 @@ class _MockGetCachedWeather extends Mock implements GetCachedWeather {}
 void main() {
   final cairoWeather = CurrentWeather(
     cityName: 'Cairo',
+    country: 'Egypt',
     temperatureCelsius: 26,
     description: 'Sunny',
+    feelsLikeCelsius: 28,
+    humidityPercent: 40,
+    windKph: 18,
+    pressureMb: 1015,
+    observedAt: DateTime.utc(2026, 7, 22, 15, 41),
     fetchedAt: DateTime.utc(2026, 7, 22, 16, 30),
   );
   final londonWeather = CurrentWeather(
@@ -65,6 +71,7 @@ void main() {
       WeatherState(
         status: WeatherStatus.cachedSuccess,
         weather: cairoWeather,
+        submittedQuery: 'Cairo',
       ),
     ],
     verify: (_) => verifyNever(() => getCurrentWeather(any())),
@@ -96,8 +103,15 @@ void main() {
     build: buildCubit,
     act: (cubit) => cubit.search('  Cairo  '),
     expect: () => [
-      const WeatherState(status: WeatherStatus.loading),
-      WeatherState(status: WeatherStatus.success, weather: cairoWeather),
+      const WeatherState(
+        status: WeatherStatus.loading,
+        submittedQuery: 'Cairo',
+      ),
+      WeatherState(
+        status: WeatherStatus.success,
+        weather: cairoWeather,
+        submittedQuery: 'Cairo',
+      ),
     ],
   );
 
@@ -112,8 +126,15 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit.search('Cairo'),
       expect: () => [
-        const WeatherState(status: WeatherStatus.loading),
-        WeatherState(status: WeatherStatus.error, failure: failure),
+        const WeatherState(
+          status: WeatherStatus.loading,
+          submittedQuery: 'Cairo',
+        ),
+        WeatherState(
+          status: WeatherStatus.error,
+          failure: failure,
+          submittedQuery: 'Cairo',
+        ),
       ],
     );
   }
@@ -128,11 +149,15 @@ void main() {
     build: buildCubit,
     act: (cubit) => cubit.search('London'),
     expect: () => [
-      const WeatherState(status: WeatherStatus.loading),
+      const WeatherState(
+        status: WeatherStatus.loading,
+        submittedQuery: 'London',
+      ),
       WeatherState(
         status: WeatherStatus.cachedSuccess,
         weather: cairoWeather,
         failure: WeatherFailure.network,
+        submittedQuery: 'London',
       ),
     ],
   );

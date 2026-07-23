@@ -1,27 +1,43 @@
 {
   "@@locale": "en",
   "appTitle": "Weather App",
-  "appSubtitle": "Check current weather for any city",
-  "cityNameLabel": "Enter city name",
-  "cityNameHint": "Cairo, London, New York",
+  "cityNameLabel": "City name",
+  "cityNameHint": "Enter a city, e.g. Cairo",
   "searchButton": "Search",
   "emptyCityError": "Please enter a city name.",
   "emptyStateTitle": "Search for a city",
-  "emptyInstruction": "Enter a city name above to see the current weather.",
+  "emptyInstruction": "Enter a city name to see the current weather.",
+  "searchIllustrationLabel": "Weather search illustration",
+  "loadingWeather": "Fetching weather data...",
+  "loadingSubtitle": "Please wait",
+  "tipTitle": "Tip",
+  "loadingTipMessage": "Make sure the city name is spelled correctly.",
   "invalidCityTitle": "City not found",
-  "invalidCityError": "We couldn't find that city. Check the spelling and try again.",
+  "invalidCityError": "We couldn't find weather data for \"{city}\".",
+  "@invalidCityError": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidCityGuidance": "Please check the spelling and try again.",
+  "invalidCityTipMessage": "Try a valid city name like Cairo, London, New York.",
   "networkErrorTitle": "Request failed",
   "networkError": "Unable to load weather. Check your internet connection and try again.",
   "serviceErrorTitle": "Weather unavailable",
   "serviceError": "The weather service is unavailable. Please try again.",
   "retryButton": "Retry",
-  "loadingWeather": "Fetching weather data...",
-  "loadingSubtitle": "Please wait",
   "savedDataTitle": "Saved Weather",
   "offlineModeTitle": "Offline Mode",
+  "offlineModeMessage": "Showing last saved data",
+  "offlineDataTitle": "Offline Data",
+  "offlineDataMessage": "You're seeing last saved data",
   "cachedStartupMessage": "Showing last saved data",
   "cachedOfflineMessage": "Showing last saved data",
   "cachedServiceMessage": "Showing last saved data while the service is unavailable",
+  "dataUpdatedTitle": "Data updated",
+  "dataUpdatedMessage": "Latest weather information",
   "lastUpdated": "Last updated: {timestamp}",
   "@lastUpdated": {
     "placeholders": {
@@ -38,6 +54,42 @@
       }
     }
   },
+  "feelsLikeTemperature": "Feels like {temperature}°C",
+  "@feelsLikeTemperature": {
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "humidityLabel": "Humidity",
+  "humidityValue": "{humidity}%",
+  "@humidityValue": {
+    "placeholders": {
+      "humidity": {
+        "type": "String"
+      }
+    }
+  },
+  "windLabel": "Wind",
+  "windValue": "{wind} km/h",
+  "@windValue": {
+    "placeholders": {
+      "wind": {
+        "type": "String"
+      }
+    }
+  },
+  "pressureLabel": "Pressure",
+  "pressureValue": "{pressure} mb",
+  "@pressureValue": {
+    "placeholders": {
+      "pressure": {
+        "type": "String"
+      }
+    }
+  },
+  "lastUpdatedMetricLabel": "Last updated",
   "weatherIconLabel": "Weather condition: {description}",
   "@weatherIconLabel": {
     "placeholders": {

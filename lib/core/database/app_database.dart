@@ -3,7 +3,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 class AppDatabase {
-  static const int version = 2;
+  static const int version = 3;
   static const String cachedWeatherTable = 'cached_current_weather';
   static const String _fileName = 'weather_app.db';
 
@@ -35,9 +35,15 @@ class AppDatabase {
       CREATE TABLE IF NOT EXISTS $cachedWeatherTable (
         id INTEGER PRIMARY KEY CHECK (id = 1),
         city_name TEXT NOT NULL,
+        country TEXT,
         temperature_c REAL NOT NULL,
         description TEXT NOT NULL,
         icon_url TEXT,
+        feels_like_c REAL,
+        humidity INTEGER,
+        wind_kph REAL,
+        pressure_mb REAL,
+        observed_at TEXT,
         fetched_at TEXT NOT NULL
       )
     ''');
@@ -48,10 +54,40 @@ class AppDatabase {
     int oldVersion,
     int newVersion,
   ) async {
-    if (oldVersion < version && newVersion >= version) {
+    if (oldVersion < 2 && newVersion >= 2) {
       // Existing tables are intentionally left untouched during upgrades.
       await createSchema(database, newVersion);
     }
+    if (oldVersion < 3 && newVersion >= 3) {
+      await _addVersionThreeColumns(database);
+    }
+  }
+
+  static Future<void> _addVersionThreeColumns(Database database) async {
+    await createSchema(database, version);
+    final existingColumns = await _columnNames(database);
+
+    Future<void> addColumn(String name, String definition) async {
+      if (existingColumns.contains(name)) {
+        return;
+      }
+      await database.execute(
+        'ALTER TABLE $cachedWeatherTable ADD COLUMN $name $definition',
+      );
+    }
+
+    await addColumn('country', 'TEXT');
+    await addColumn('feels_like_c', 'REAL');
+    await addColumn('humidity', 'INTEGER');
+    await addColumn('wind_kph', 'REAL');
+    await addColumn('pressure_mb', 'REAL');
+    await addColumn('observed_at', 'TEXT');
+  }
+
+  static Future<Set<String>> _columnNames(Database database) async {
+    final rows =
+        await database.rawQuery('PRAGMA table_info($cachedWeatherTable)');
+    return rows.map((row) => row['name']).whereType<String>().toSet();
   }
 
   Future<void> close() async {
