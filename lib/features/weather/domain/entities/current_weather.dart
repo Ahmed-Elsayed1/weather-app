@@ -46,24 +46,24 @@ final class CurrentWeather extends Equatable {
     DateTime? observedAt,
     bool clearObservedAt = false,
     DateTime? fetchedAt,
-  }) {
-    return CurrentWeather(
-      cityName: cityName ?? this.cityName,
-      country: clearCountry ? null : country ?? this.country,
-      temperatureCelsius: temperatureCelsius ?? this.temperatureCelsius,
-      description: description ?? this.description,
-      iconUrl: clearIconUrl ? null : iconUrl ?? this.iconUrl,
-      feelsLikeCelsius: clearFeelsLikeCelsius
-          ? null
-          : feelsLikeCelsius ?? this.feelsLikeCelsius,
-      humidityPercent:
-          clearHumidityPercent ? null : humidityPercent ?? this.humidityPercent,
-      windKph: clearWindKph ? null : windKph ?? this.windKph,
-      pressureMb: clearPressureMb ? null : pressureMb ?? this.pressureMb,
-      observedAt: clearObservedAt ? null : observedAt ?? this.observedAt,
-      fetchedAt: fetchedAt ?? this.fetchedAt,
-    );
-  }
+  }) =>
+      CurrentWeather(
+        cityName: cityName ?? this.cityName,
+        country: clearCountry ? null : country ?? this.country,
+        temperatureCelsius: temperatureCelsius ?? this.temperatureCelsius,
+        description: description ?? this.description,
+        iconUrl: clearIconUrl ? null : iconUrl ?? this.iconUrl,
+        feelsLikeCelsius: clearFeelsLikeCelsius
+            ? null
+            : feelsLikeCelsius ?? this.feelsLikeCelsius,
+        humidityPercent: clearHumidityPercent
+            ? null
+            : humidityPercent ?? this.humidityPercent,
+        windKph: clearWindKph ? null : windKph ?? this.windKph,
+        pressureMb: clearPressureMb ? null : pressureMb ?? this.pressureMb,
+        observedAt: clearObservedAt ? null : observedAt ?? this.observedAt,
+        fetchedAt: fetchedAt ?? this.fetchedAt,
+      );
 
   @override
   List<Object?> get props => [
