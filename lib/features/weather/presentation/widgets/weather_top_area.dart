@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:weather_app/app/theme/app_tokens.dart';
-import 'package:weather_app/core/error/weather_failure.dart';
 
-import '../../../../l10n/generated/app_localizations.dart';
-import '../cubit/weather_cubit.dart';
-import '../widgets/cached_weather_banner.dart';
-import '../widgets/city_search_form.dart';
+import '../../../../app/theme/theme.dart';
+import '../../../../core/error/error.dart';
+import '../../../../l10n/l10n.dart';
+import '../cubit/cubit.dart';
+import 'cached_weather_banner.dart';
+import 'city_search_form.dart';
 
 class WeatherTopArea extends StatelessWidget {
   const WeatherTopArea({
@@ -51,7 +51,7 @@ class WeatherTopArea extends StatelessWidget {
             Text(
               localizations.appTitle,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontWeight: FontWeight.w900,
                   ),
               textAlign: TextAlign.center,

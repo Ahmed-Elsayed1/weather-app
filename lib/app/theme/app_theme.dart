@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
 import 'app_tokens.dart';
 
 abstract final class AppTheme {
   static final ThemeData light = _buildLightTheme();
 
   static ThemeData _buildLightTheme() {
-    const seedColor = Color(0xFF1E63E9);
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      secondary: const Color(0xFFFFB020),
-      surface: Colors.white,
+      seedColor: AppColors.primary,
+      secondary: AppColors.accent,
+      surface: AppColors.surface,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFFF4F8FF),
+      scaffoldBackgroundColor: AppColors.scaffoldBackground,
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
@@ -46,10 +46,10 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xFF1764E8),
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: const Color(0xFF4F66A0),
-          disabledForegroundColor: Colors.white,
+          backgroundColor: AppColors.primaryAction,
+          foregroundColor: AppColors.surface,
+          disabledBackgroundColor: AppColors.primaryDisabled,
+          disabledForegroundColor: AppColors.surface,
           minimumSize: const Size.fromHeight(48),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.medium),
         ),
@@ -57,8 +57,8 @@ abstract final class AppTheme {
       cardTheme: const CardTheme(
         margin: EdgeInsets.zero,
         elevation: 2,
-        shadowColor: Color(0x1A1E3A5F),
-        color: Colors.white,
+        shadowColor: AppColors.cardShadow,
+        color: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.medium),
       ),
     );

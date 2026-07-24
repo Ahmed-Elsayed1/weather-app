@@ -1,12 +1,8 @@
 import 'dart:developer' as developer;
 
-import '../../../../core/error/network_exception.dart';
-import '../../../../core/error/weather_failure.dart';
-import '../../domain/entities/current_weather.dart';
-import '../../domain/entities/weather_result.dart';
-import '../../domain/repositories/weather_repository.dart';
-import '../data_sources/weather_local_data_source.dart';
-import '../data_sources/weather_remote_data_source.dart';
+import '../../../../core/error/error.dart';
+import '../../domain/domain.dart';
+import '../data_sources/data_sources.dart';
 
 final class WeatherRepositoryImpl implements WeatherRepository {
   WeatherRepositoryImpl({
@@ -74,6 +70,8 @@ final class WeatherRepositoryImpl implements WeatherRepository {
   }
 
   Future<WeatherResult> _cachedOrFailure(WeatherFailure failure) async {
+    // Only transport/service failures may show the last saved result. Invalid
+    // cities return earlier so unrelated cached weather is never substituted.
     final cachedWeather = await getCachedWeather();
     if (cachedWeather != null) {
       return WeatherResult.cached(cachedWeather, failure);

@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../l10n/generated/app_localizations.dart';
-import '../cubit/weather_cubit.dart';
-import '../widgets/weather_content_panel.dart';
-import '../widgets/weather_result_area.dart';
-import '../widgets/weather_top_area.dart';
+import '../../../../app/theme/theme.dart';
+import '../../../../l10n/l10n.dart';
+import '../cubit/cubit.dart';
+import '../widgets/widgets.dart';
 
 class WeatherPage extends StatefulWidget {
   const WeatherPage({super.key});
@@ -49,6 +48,8 @@ class _WeatherPageState extends State<WeatherPage> {
   }
 
   void _syncControllerText(WeatherState state) {
+    // Startup cache loading may populate an untouched field, but must never
+    // replace text that the user has already started editing.
     final weather = state.weather;
     final shouldUseCachedCity = state.status == WeatherStatus.cachedSuccess &&
         weather != null &&
@@ -86,7 +87,7 @@ class _WeatherPageState extends State<WeatherPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFFEAF3FF),
+        backgroundColor: AppColors.pageBackground,
         body: LayoutBuilder(
           builder: (context, constraints) {
             return Center(
@@ -107,9 +108,9 @@ class _WeatherPageState extends State<WeatherPage> {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Color(0xFF2C66E7),
-                            Color(0xFF86A8F2),
-                            Color(0xFF84A6F1),
+                            AppColors.headerGradientStart,
+                            AppColors.headerGradientMiddle,
+                            AppColors.headerGradientEnd,
                           ],
                           stops: [0, 0.5, 1],
                         ),

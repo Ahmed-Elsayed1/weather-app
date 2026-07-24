@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../core/error/weather_failure.dart';
+import '../../../../core/error/error.dart';
 import 'current_weather.dart';
 
 enum WeatherResultType { fresh, cached, failure }
