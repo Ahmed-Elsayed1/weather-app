@@ -25,7 +25,9 @@ void main() {
     country: 'Egypt',
     temperatureCelsius: 28,
     description: 'Sunny',
-    iconUrl: 'https://cdn.weatherapi.com/weather/64x64/day/113.png',
+    conditionCode: 1000,
+    isDay: true,
+    apiIconUrl: 'https://cdn.weatherapi.com/weather/64x64/day/113.png',
     feelsLikeCelsius: 28,
     humidityPercent: 40,
     windKph: 18,
@@ -198,7 +200,10 @@ void main() {
     final cubit = _mockCubit(
       WeatherState(
         status: WeatherStatus.success,
-        weather: weather.copyWith(clearIconUrl: true),
+        weather: weather.copyWith(
+          conditionCode: -1,
+          clearApiIconUrl: true,
+        ),
         submittedQuery: 'Cairo',
       ),
     );
@@ -335,7 +340,6 @@ void main() {
             cityName: 'A Very Long Example City Name That Must Wrap',
             description:
                 'A long weather condition description that remains readable',
-            clearIconUrl: true,
           ),
           submittedQuery: 'A Very Long Example City Name That Must Wrap',
         ),

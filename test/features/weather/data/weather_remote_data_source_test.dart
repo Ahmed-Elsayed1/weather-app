@@ -54,6 +54,8 @@ void main() {
     expect(result.windKph, 18);
     expect(result.pressureMb, 1015);
     expect(result.description, 'Partly cloudy');
+    expect(result.conditionCode, 1003);
+    expect(result.isDay, isTrue);
     expect(
         result.observedAt,
         DateTime.fromMillisecondsSinceEpoch(
@@ -61,7 +63,7 @@ void main() {
           isUtc: true,
         ));
     expect(
-      result.iconUrl,
+      result.apiIconUrl,
       'https://cdn.weatherapi.com/weather/64x64/day/116.png',
     );
   });
@@ -141,6 +143,7 @@ http.Response _successResponse() {
       "location": {"name": "Cairo", "country": "Egypt"},
       "current": {
         "temp_c": 26.5,
+        "is_day": 1,
         "feelslike_c": 28,
         "humidity": 40,
         "wind_kph": 18,
@@ -148,7 +151,8 @@ http.Response _successResponse() {
         "last_updated_epoch": 1721665800,
         "condition": {
           "text": "Partly cloudy",
-          "icon": "//cdn.weatherapi.com/weather/64x64/day/116.png"
+          "icon": "//cdn.weatherapi.com/weather/64x64/day/116.png",
+          "code": 1003
         }
       }
     }

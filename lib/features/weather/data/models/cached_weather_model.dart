@@ -5,9 +5,11 @@ final class CachedWeatherModel {
     required this.cityName,
     required this.temperatureCelsius,
     required this.description,
+    required this.conditionCode,
+    required this.isDay,
     required this.fetchedAt,
     this.country,
-    this.iconUrl,
+    this.apiIconUrl,
     this.feelsLikeCelsius,
     this.humidityPercent,
     this.windKph,
@@ -21,7 +23,9 @@ final class CachedWeatherModel {
       country: weather.country,
       temperatureCelsius: weather.temperatureCelsius,
       description: weather.description,
-      iconUrl: weather.iconUrl,
+      conditionCode: weather.conditionCode,
+      isDay: weather.isDay,
+      apiIconUrl: weather.apiIconUrl,
       feelsLikeCelsius: weather.feelsLikeCelsius,
       humidityPercent: weather.humidityPercent,
       windKph: weather.windKph,
@@ -44,13 +48,17 @@ final class CachedWeatherModel {
       throw const FormatException('Invalid cached weather data.');
     }
 
-    final iconUrl = map['icon_url'];
+    final apiIconUrl = map['icon_url'];
+    final conditionCode = _optionalInt(map['condition_code']) ?? 0;
+    final isDayValue = _optionalInt(map['is_day']);
     return CachedWeatherModel(
       cityName: cityName,
       country: _optionalString(map['country']),
       temperatureCelsius: temperature.toDouble(),
       description: description,
-      iconUrl: iconUrl is String ? iconUrl : null,
+      conditionCode: conditionCode,
+      isDay: isDayValue == 1,
+      apiIconUrl: apiIconUrl is String ? apiIconUrl : null,
       feelsLikeCelsius: _optionalDouble(map['feels_like_c']),
       humidityPercent: _optionalInt(map['humidity']),
       windKph: _optionalDouble(map['wind_kph']),
@@ -64,7 +72,9 @@ final class CachedWeatherModel {
   final String? country;
   final double temperatureCelsius;
   final String description;
-  final String? iconUrl;
+  final int conditionCode;
+  final bool isDay;
+  final String? apiIconUrl;
   final double? feelsLikeCelsius;
   final int? humidityPercent;
   final double? windKph;
@@ -79,7 +89,9 @@ final class CachedWeatherModel {
       'country': country,
       'temperature_c': temperatureCelsius,
       'description': description,
-      'icon_url': iconUrl,
+      'condition_code': conditionCode,
+      'is_day': isDay ? 1 : 0,
+      'icon_url': apiIconUrl,
       'feels_like_c': feelsLikeCelsius,
       'humidity': humidityPercent,
       'wind_kph': windKph,
@@ -95,7 +107,9 @@ final class CachedWeatherModel {
       country: country,
       temperatureCelsius: temperatureCelsius,
       description: description,
-      iconUrl: iconUrl,
+      conditionCode: conditionCode,
+      isDay: isDay,
+      apiIconUrl: apiIconUrl,
       feelsLikeCelsius: feelsLikeCelsius,
       humidityPercent: humidityPercent,
       windKph: windKph,

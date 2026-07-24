@@ -5,7 +5,7 @@ export 'weather_content_panel.dart';
 export 'weather_details.dart';
 export 'weather_empty_view.dart';
 export 'weather_error_view.dart';
-export 'weather_icon.dart';
+export 'weather_condition_image.dart';
 export 'weather_loading_view.dart';
 export 'weather_metric_row.dart';
 export 'weather_notice.dart';
