@@ -3,7 +3,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 class AppDatabase {
-  static const int version = 3;
+  static const int version = 4;
   static const String cachedWeatherTable = 'cached_current_weather';
   static const String _fileName = 'weather_app.db';
 
@@ -39,6 +39,8 @@ class AppDatabase {
         country TEXT,
         temperature_c REAL NOT NULL,
         description TEXT NOT NULL,
+        condition_code INTEGER,
+        is_day INTEGER,
         icon_url TEXT,
         feels_like_c REAL,
         humidity INTEGER,
@@ -63,6 +65,10 @@ class AppDatabase {
       // Nullable columns preserve cache rows written by database version 2.
       await _addVersionThreeColumns(database);
     }
+    if (oldVersion < 4 && newVersion >= 4) {
+      // Old rows remain valid and fall back to their saved WeatherAPI icon.
+      await _addVersionFourColumns(database);
+    }
   }
 
   static Future<void> _addVersionThreeColumns(Database database) async {
@@ -84,6 +90,22 @@ class AppDatabase {
     await addColumn('wind_kph', 'REAL');
     await addColumn('pressure_mb', 'REAL');
     await addColumn('observed_at', 'TEXT');
+  }
+
+  static Future<void> _addVersionFourColumns(Database database) async {
+    await createSchema(database, version);
+    final existingColumns = await _columnNames(database);
+
+    if (!existingColumns.contains('condition_code')) {
+      await database.execute(
+        'ALTER TABLE $cachedWeatherTable ADD COLUMN condition_code INTEGER',
+      );
+    }
+    if (!existingColumns.contains('is_day')) {
+      await database.execute(
+        'ALTER TABLE $cachedWeatherTable ADD COLUMN is_day INTEGER',
+      );
+    }
   }
 
   static Future<Set<String>> _columnNames(Database database) async {

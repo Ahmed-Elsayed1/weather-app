@@ -1,3 +1,4 @@
+import '../../../../core/network/network.dart';
 import '../../domain/entities/entities.dart';
 
 final class WeatherApiResponse {
@@ -5,8 +6,10 @@ final class WeatherApiResponse {
     required this.cityName,
     required this.temperatureCelsius,
     required this.description,
+    required this.conditionCode,
+    required this.isDay,
     this.country,
-    this.iconUrl,
+    this.apiIconUrl,
     this.feelsLikeCelsius,
     this.humidityPercent,
     this.windKph,
@@ -37,7 +40,9 @@ final class WeatherApiResponse {
       windKph: _optionalNumber(currentValue, 'wind_kph'),
       pressureMb: _optionalNumber(currentValue, 'pressure_mb'),
       description: _requiredString(conditionValue, 'text'),
-      iconUrl: _normalizeIconUrl(conditionValue['icon']),
+      conditionCode: _requiredInteger(conditionValue, 'code'),
+      isDay: _requiredDayFlag(currentValue, 'is_day'),
+      apiIconUrl: _optionalIconUrl(conditionValue['icon']),
       observedAt: _optionalEpochSeconds(currentValue, 'last_updated_epoch'),
     );
   }
@@ -46,7 +51,9 @@ final class WeatherApiResponse {
   final String? country;
   final double temperatureCelsius;
   final String description;
-  final String? iconUrl;
+  final int conditionCode;
+  final bool isDay;
+  final String? apiIconUrl;
   final double? feelsLikeCelsius;
   final int? humidityPercent;
   final double? windKph;
@@ -59,7 +66,9 @@ final class WeatherApiResponse {
       country: country,
       temperatureCelsius: temperatureCelsius,
       description: description,
-      iconUrl: iconUrl,
+      conditionCode: conditionCode,
+      isDay: isDay,
+      apiIconUrl: apiIconUrl,
       feelsLikeCelsius: feelsLikeCelsius,
       humidityPercent: humidityPercent,
       windKph: windKph,
@@ -104,6 +113,22 @@ final class WeatherApiResponse {
     return value is num ? value.round() : null;
   }
 
+  static int _requiredInteger(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is! num || value != value.roundToDouble()) {
+      throw FormatException('Missing or invalid $key.');
+    }
+    return value.toInt();
+  }
+
+  static bool _requiredDayFlag(Map<String, dynamic> json, String key) {
+    final value = _requiredInteger(json, key);
+    if (value != 0 && value != 1) {
+      throw FormatException('Missing or invalid $key.');
+    }
+    return value == 1;
+  }
+
   static DateTime? _optionalEpochSeconds(
     Map<String, dynamic> json,
     String key,
@@ -118,27 +143,11 @@ final class WeatherApiResponse {
     );
   }
 
-  static String? _normalizeIconUrl(Object? value) {
-    if (value is! String || value.trim().isEmpty) {
+  static String? _optionalIconUrl(Object? value) {
+    if (value is! String) {
       return null;
     }
-
-    // WeatherAPI returns protocol-relative icon URLs.
-    var normalized = value.trim();
-    if (normalized.startsWith('//')) {
-      normalized = 'https:$normalized';
-    }
-
-    final uri = Uri.tryParse(normalized);
-    if (uri == null || uri.host.isEmpty) {
-      return null;
-    }
-    if (uri.scheme == 'http') {
-      return uri.replace(scheme: 'https').toString();
-    }
-    if (uri.scheme != 'https') {
-      return null;
-    }
-    return uri.toString();
+    final normalized = normalizeWeatherApiIconUrl(value);
+    return normalized.isEmpty ? null : normalized;
   }
 }

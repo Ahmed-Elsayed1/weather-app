@@ -5,9 +5,11 @@ final class CurrentWeather extends Equatable {
     required this.cityName,
     required this.temperatureCelsius,
     required this.description,
+    required this.conditionCode,
+    required this.isDay,
     required this.fetchedAt,
     this.country,
-    this.iconUrl,
+    this.apiIconUrl,
     this.feelsLikeCelsius,
     this.humidityPercent,
     this.windKph,
@@ -19,7 +21,9 @@ final class CurrentWeather extends Equatable {
   final String? country;
   final double temperatureCelsius;
   final String description;
-  final String? iconUrl;
+  final int conditionCode;
+  final bool isDay;
+  final String? apiIconUrl;
   final double? feelsLikeCelsius;
   final int? humidityPercent;
   final double? windKph;
@@ -33,8 +37,10 @@ final class CurrentWeather extends Equatable {
     bool clearCountry = false,
     double? temperatureCelsius,
     String? description,
-    String? iconUrl,
-    bool clearIconUrl = false,
+    int? conditionCode,
+    bool? isDay,
+    String? apiIconUrl,
+    bool clearApiIconUrl = false,
     double? feelsLikeCelsius,
     bool clearFeelsLikeCelsius = false,
     int? humidityPercent,
@@ -52,7 +58,9 @@ final class CurrentWeather extends Equatable {
         country: clearCountry ? null : country ?? this.country,
         temperatureCelsius: temperatureCelsius ?? this.temperatureCelsius,
         description: description ?? this.description,
-        iconUrl: clearIconUrl ? null : iconUrl ?? this.iconUrl,
+        conditionCode: conditionCode ?? this.conditionCode,
+        isDay: isDay ?? this.isDay,
+        apiIconUrl: clearApiIconUrl ? null : apiIconUrl ?? this.apiIconUrl,
         feelsLikeCelsius: clearFeelsLikeCelsius
             ? null
             : feelsLikeCelsius ?? this.feelsLikeCelsius,
@@ -71,7 +79,9 @@ final class CurrentWeather extends Equatable {
         country,
         temperatureCelsius,
         description,
-        iconUrl,
+        conditionCode,
+        isDay,
+        apiIconUrl,
         feelsLikeCelsius,
         humidityPercent,
         windKph,

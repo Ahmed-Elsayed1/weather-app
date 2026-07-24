@@ -20,6 +20,8 @@ void main() {
     country: 'Egypt',
     temperatureCelsius: 26,
     description: 'Sunny',
+    conditionCode: 1000,
+    isDay: true,
     feelsLikeCelsius: 28,
     humidityPercent: 40,
     windKph: 18,
@@ -31,6 +33,8 @@ void main() {
     cityName: 'London',
     temperatureCelsius: 18,
     description: 'Cloudy',
+    conditionCode: 1006,
+    isDay: false,
     fetchedAt: DateTime.utc(2026, 7, 22, 16, 31),
   );
 
