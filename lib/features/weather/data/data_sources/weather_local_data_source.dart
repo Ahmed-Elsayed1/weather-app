@@ -1,8 +1,8 @@
 import 'package:sqflite/sqflite.dart';
 
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/current_weather.dart';
-import '../models/cached_weather_model.dart';
+import '../../../../core/database/database.dart';
+import '../../domain/entities/entities.dart';
+import '../models/models.dart';
 
 abstract interface class WeatherLocalDataSource {
   Future<CurrentWeather?> getCachedWeather();

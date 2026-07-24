@@ -6,6 +6,8 @@ class AppConfig {
   }) : weatherApiKey = _requireApiKey(weatherApiKey);
 
   factory AppConfig.fromEnvironment() {
+    // String.fromEnvironment is populated by --dart-define, keeping real
+    // credentials out of source code and committed configuration files.
     const weatherApiKey = String.fromEnvironment('WEATHER_API_KEY');
     return AppConfig(weatherApiKey: weatherApiKey);
   }

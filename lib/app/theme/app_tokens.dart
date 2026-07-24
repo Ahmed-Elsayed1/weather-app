@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
 abstract final class AppSpacing {
   static const double xs = 4;
   static const double sm = 8;
@@ -24,7 +26,7 @@ abstract final class AppRadius {
 abstract final class AppShadows {
   static const List<BoxShadow> card = [
     BoxShadow(
-      color: Color(0x1A1E3A5F),
+      color: AppColors.cardShadow,
       blurRadius: 24,
       offset: Offset(0, 12),
     ),

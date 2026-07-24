@@ -1,5 +1,4 @@
-import '../entities/current_weather.dart';
-import '../entities/weather_result.dart';
+import '../entities/entities.dart';
 
 abstract interface class WeatherRepository {
   Future<WeatherResult> getCurrentWeather(String city);

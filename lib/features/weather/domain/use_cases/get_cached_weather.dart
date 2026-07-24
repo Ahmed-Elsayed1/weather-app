@@ -1,5 +1,5 @@
-import '../entities/current_weather.dart';
-import '../repositories/weather_repository.dart';
+import '../entities/entities.dart';
+import '../repositories/repositories.dart';
 
 class GetCachedWeather {
   const GetCachedWeather(this._repository);

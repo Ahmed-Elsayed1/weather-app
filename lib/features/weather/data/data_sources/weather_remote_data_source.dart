@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
 
-import '../../../../core/network/network_client.dart';
-import '../models/weather_api_response.dart';
+import '../../../../core/network/network.dart';
+import '../models/models.dart';
 
 enum WeatherRemoteFailure { invalidCity, service }
 
@@ -32,6 +32,8 @@ final class WeatherApiRemoteDataSource implements WeatherRemoteDataSource {
   @override
   Future<WeatherApiResponse> getCurrentWeather(String city) async {
     final query = city.trim();
+    // Uri.replace percent-encodes spaces and non-ASCII city names while
+    // keeping query construction in the data layer.
     final uri = Uri.parse(
       '$_baseUrl/current.json',
     ).replace(queryParameters: {'key': _apiKey, 'q': query});
@@ -68,6 +70,8 @@ final class WeatherApiRemoteDataSource implements WeatherRemoteDataSource {
 
   WeatherRemoteFailure _mapFailure(String body) {
     final errorCode = _readErrorCode(body);
+    // WeatherAPI code 1006 specifically means no matching location; all other
+    // provider failures share the service-error experience in this app.
     return errorCode == 1006
         ? WeatherRemoteFailure.invalidCity
         : WeatherRemoteFailure.service;

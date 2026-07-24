@@ -1,4 +1,4 @@
-import '../../domain/entities/current_weather.dart';
+import '../../domain/entities/entities.dart';
 
 final class CachedWeatherModel {
   const CachedWeatherModel({
