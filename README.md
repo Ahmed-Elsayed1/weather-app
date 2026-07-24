@@ -80,6 +80,10 @@ Empty input is validated before any API call is attempted.
 The UI is aligned with the supplied reference image for loading, success,
 invalid-city, and offline cached-data states.
 
+Recognized weather conditions use bundled Meteocons static SVG illustrations.
+Unknown WeatherAPI condition codes fall back to the icon URL provided by
+WeatherAPI, then to a bundled generic icon if the remote image cannot load.
+
 ## Architecture
 
 The project is flattened into one Flutter app:
@@ -127,20 +131,22 @@ UI:
 - Temperature in Celsius
 - Feels-like temperature in Celsius
 - Condition description
-- Condition icon
+- Numeric condition code and day/night flag
+- WeatherAPI condition icon fallback URL
 - Humidity
 - Wind speed
 - Pressure
 - Last-updated timestamp
 
 WeatherAPI may return protocol-relative icon URLs. The data layer normalizes
-those URLs before presentation, and the UI provides a fallback when an icon is
-missing or fails to load.
+those URLs before presentation. The presentation layer maps numeric condition
+codes to local artwork without matching localized condition text or storing
+asset paths in the domain model.
 
 ## Offline Cache
 
 The app stores the last successful current-weather result in SQLite. The target
-cache table is `cached_current_weather` at database version 3, with one saved
+cache table is `cached_current_weather` at database version 4, with one saved
 row containing:
 
 - City name
@@ -148,7 +154,9 @@ row containing:
 - Temperature
 - Feels-like temperature
 - Description
-- Icon URL
+- Numeric condition code
+- Day/night flag
+- WeatherAPI fallback icon URL
 - Humidity
 - Wind speed
 - Pressure
@@ -159,6 +167,17 @@ Expanded weather metric columns are nullable so older cache rows can still be
 read after migration. Invalid-city responses do not use unrelated cached data.
 Network or service failures may display the saved result, but the UI labels it
 as offline or cached and shows when it was last updated.
+
+Recognized cached conditions render from bundled artwork without network
+access. Legacy version-3 cache rows remain readable and use their saved
+WeatherAPI icon because they do not contain a condition code or day/night flag.
+
+## Artwork Attribution
+
+The app bundles a selected Flat-style subset of
+[Meteocons](https://github.com/basmilius/meteocons), licensed under the MIT
+License by Bas Milius. Release, integrity, source, and license details are
+recorded in [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md).
 
 ## Responsive UI
 

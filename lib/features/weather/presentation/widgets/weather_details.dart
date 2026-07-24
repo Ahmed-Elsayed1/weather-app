@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/entities/entities.dart';
-import 'weather_icon.dart';
+import 'weather_condition_image.dart';
 import 'weather_metric_row.dart';
 
 class WeatherDetails extends StatelessWidget {
@@ -41,7 +41,7 @@ class WeatherDetails extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -69,11 +69,11 @@ class WeatherDetails extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            WeatherIcon(
-              iconUrl: weather.iconUrl,
-              semanticsLabel: localizations.weatherIconLabel(
-                weather.description,
-              ),
+            WeatherConditionImage(
+              conditionCode: weather.conditionCode,
+              isDay: weather.isDay,
+              apiIconUrl: weather.apiIconUrl,
+              description: weather.description,
             ),
           ],
         ),
