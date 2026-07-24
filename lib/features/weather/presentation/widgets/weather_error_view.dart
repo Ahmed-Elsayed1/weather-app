@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../app/theme/theme.dart';
 import 'weather_notice.dart';
 
 class WeatherErrorView extends StatelessWidget {
@@ -64,7 +64,7 @@ class WeatherErrorView extends StatelessWidget {
                 Text(
                   message,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF3B4963),
+                    color: AppColors.textErrorBody,
                     height: 1.4,
                   ),
                   textAlign: TextAlign.center,
@@ -74,7 +74,7 @@ class WeatherErrorView extends StatelessWidget {
                   Text(
                     secondaryMessage!,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xFF3B4963),
+                      color: AppColors.textErrorBody,
                       height: 1.4,
                     ),
                     textAlign: TextAlign.center,

@@ -31,6 +31,7 @@ class AppDatabase {
     DatabaseExecutor database,
     int version,
   ) async {
+    // A fixed primary key makes the table an explicit one-row cache.
     await database.execute('''
       CREATE TABLE IF NOT EXISTS $cachedWeatherTable (
         id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -55,10 +56,11 @@ class AppDatabase {
     int newVersion,
   ) async {
     if (oldVersion < 2 && newVersion >= 2) {
-      // Existing tables are intentionally left untouched during upgrades.
+      // Create the feature-owned table without touching any legacy tables.
       await createSchema(database, newVersion);
     }
     if (oldVersion < 3 && newVersion >= 3) {
+      // Nullable columns preserve cache rows written by database version 2.
       await _addVersionThreeColumns(database);
     }
   }

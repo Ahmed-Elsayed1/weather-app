@@ -1,11 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/weather_failure.dart';
-import '../../domain/entities/current_weather.dart';
-import '../../domain/entities/weather_result.dart';
-import '../../domain/use_cases/get_cached_weather.dart';
-import '../../domain/use_cases/get_current_weather.dart';
+import '../../../../core/error/error.dart';
+import '../../domain/domain.dart';
 
 enum WeatherStatus {
   initial,

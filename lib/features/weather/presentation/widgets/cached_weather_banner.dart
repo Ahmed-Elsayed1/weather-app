@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../app/theme/theme.dart';
 
 class CachedWeatherBanner extends StatelessWidget {
   const CachedWeatherBanner({
@@ -15,8 +15,6 @@ class CachedWeatherBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const amber = Color(0xFFFFB020);
-
     return Container(
       key: const Key('cached_weather_banner'),
       width: double.infinity,
@@ -25,16 +23,18 @@ class CachedWeatherBanner extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7E3),
+        color: AppColors.warningBackground,
         borderRadius: AppRadius.medium,
-        border: Border.all(color: amber.withValues(alpha: 0.45)),
+        border: Border.all(
+          color: AppColors.accent.withValues(alpha: 0.45),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(
             Icons.offline_bolt_outlined,
-            color: Color(0xFFB26A00),
+            color: AppColors.warningBannerIcon,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -44,7 +44,7 @@ class CachedWeatherBanner extends StatelessWidget {
                 Text(
                   title,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: const Color(0xFF7A4B00),
+                    color: AppColors.warningTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -52,7 +52,7 @@ class CachedWeatherBanner extends StatelessWidget {
                 Text(
                   message,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF3D3324),
+                    color: AppColors.warningMessage,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

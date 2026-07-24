@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
-import '../error/network_exception.dart';
+import '../error/error.dart';
 
 abstract interface class NetworkClient {
   Future<http.Response> get(Uri uri);
@@ -23,6 +23,8 @@ final class HttpNetworkClient implements NetworkClient {
 
   @override
   Future<http.Response> get(Uri uri) async {
+    // The URI contains the API key, so diagnostics intentionally describe the
+    // failure without logging the request URL.
     try {
       return await _client.get(uri).timeout(_requestTimeout);
     } on TimeoutException catch (error, stackTrace) {

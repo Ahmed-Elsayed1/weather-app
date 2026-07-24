@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'app/app.dart';
-import 'core/config/app_config.dart';
-import 'core/config/app_dependencies.dart';
+import 'core/core.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

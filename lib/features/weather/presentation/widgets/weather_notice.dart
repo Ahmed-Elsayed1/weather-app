@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../app/theme/theme.dart';
 
 enum WeatherNoticeStyle { tip, success, warning }
 
@@ -84,29 +84,29 @@ final class _NoticeColors {
     switch (style) {
       case WeatherNoticeStyle.tip:
         return const _NoticeColors(
-          background: Color(0xFFEFF5FF),
-          border: Color(0xFFE5EEFF),
-          iconColor: Color(0xFF2563EB),
-          titleColor: Color(0xFF163B7A),
-          messageColor: Color(0xFF2B3A55),
+          background: AppColors.tipBackground,
+          border: AppColors.tipBorder,
+          iconColor: AppColors.primaryIcon,
+          titleColor: AppColors.tipTitle,
+          messageColor: AppColors.tipMessage,
           icon: Icons.lightbulb_outline,
         );
       case WeatherNoticeStyle.success:
         return const _NoticeColors(
-          background: Color(0xFFEAF8EC),
-          border: Color(0xFFD3EFD9),
-          iconColor: Color(0xFF4CAF50),
-          titleColor: Color(0xFF245E2B),
-          messageColor: Color(0xFF2D4433),
+          background: AppColors.successBackground,
+          border: AppColors.successBorder,
+          iconColor: AppColors.successIcon,
+          titleColor: AppColors.successTitle,
+          messageColor: AppColors.successMessage,
           icon: Icons.check_circle,
         );
       case WeatherNoticeStyle.warning:
         return const _NoticeColors(
-          background: Color(0xFFFFF7E3),
-          border: Color(0xFFFFE2A8),
-          iconColor: Color(0xFFF6A609),
-          titleColor: Color(0xFF7A4B00),
-          messageColor: Color(0xFF3D3324),
+          background: AppColors.warningBackground,
+          border: AppColors.warningBorder,
+          iconColor: AppColors.warningIcon,
+          titleColor: AppColors.warningTitle,
+          messageColor: AppColors.warningMessage,
           icon: Icons.access_time,
         );
     }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/error/weather_failure.dart';
-import '../../../../l10n/generated/app_localizations.dart';
-import '../cubit/weather_cubit.dart';
+import '../../../../core/error/error.dart';
+import '../../../../l10n/l10n.dart';
+import '../cubit/cubit.dart';
 import 'current_weather_card.dart';
 import 'weather_empty_view.dart';
 import 'weather_error_view.dart';

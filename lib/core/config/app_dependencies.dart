@@ -1,13 +1,8 @@
 import 'package:http/http.dart' as http;
 
-import '../../features/weather/data/data_sources/weather_local_data_source.dart';
-import '../../features/weather/data/data_sources/weather_remote_data_source.dart';
-import '../../features/weather/data/repositories/weather_repository_impl.dart';
-import '../../features/weather/domain/use_cases/get_cached_weather.dart';
-import '../../features/weather/domain/use_cases/get_current_weather.dart';
-import '../../features/weather/presentation/cubit/weather_cubit.dart';
-import '../database/app_database.dart';
-import '../network/network_client.dart';
+import '../../features/features.dart';
+import '../database/database.dart';
+import '../network/network.dart';
 import 'app_config.dart';
 
 final class AppDependencies {
@@ -23,6 +18,8 @@ final class AppDependencies {
   final WeatherCubit weatherCubit;
 
   static Future<AppDependencies> create(AppConfig config) async {
+    // Keep object construction in one composition root so feature classes only
+    // receive the dependencies required by their own layer.
     final databaseService = AppDatabase();
     final database = await databaseService.open();
     final networkClient = HttpNetworkClient(

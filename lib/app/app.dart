@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../core/config/app_dependencies.dart';
-import '../features/weather/presentation/pages/weather_page.dart';
-import '../l10n/generated/app_localizations.dart';
-import 'theme/app_theme.dart';
+import '../core/core.dart';
+import '../features/features.dart';
+import '../l10n/l10n.dart';
+import 'theme/theme.dart';
+
+export 'theme/theme.dart';
 
 class WeatherApp extends StatefulWidget {
   const WeatherApp({required this.dependencies, super.key});

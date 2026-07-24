@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../app/theme/theme.dart';
 
 class WeatherEmptyView extends StatelessWidget {
   const WeatherEmptyView({
@@ -50,7 +50,7 @@ class WeatherEmptyView extends StatelessWidget {
                       Icons.cloud_outlined,
                       key: Key('weather_search_illustration_fallback'),
                       size: 92,
-                      color: Color(0xFF2F7DF6),
+                      color: AppColors.illustrationAccent,
                     ),
                   );
                 },
@@ -63,7 +63,7 @@ class WeatherEmptyView extends StatelessWidget {
           title,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF15233F),
+            color: AppColors.textHeading,
           ),
           textAlign: TextAlign.center,
         ),

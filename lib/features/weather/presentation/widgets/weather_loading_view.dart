@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../app/theme/theme.dart';
 import 'weather_notice.dart';
 
 class WeatherLoadingView extends StatelessWidget {
@@ -43,7 +43,7 @@ class WeatherLoadingView extends StatelessWidget {
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF15233F),
+                    color: AppColors.textHeading,
                   ),
                   textAlign: TextAlign.center,
                 ),
