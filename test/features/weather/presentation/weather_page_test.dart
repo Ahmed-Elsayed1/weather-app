@@ -131,6 +131,40 @@ void main() {
     );
   });
 
+  testWidgets('loading suppresses duplicates but permits a different city', (
+    tester,
+  ) async {
+    final cubit = _mockCubit(
+      const WeatherState(
+        status: WeatherStatus.loading,
+        submittedQuery: 'Cairo',
+      ),
+    );
+    when(() => cubit.search(any())).thenAnswer((_) async {});
+
+    await _pumpPage(tester, cubit);
+    await tester.enterText(find.byKey(const Key('city_search_field')), 'Cairo');
+    await tester.pump();
+
+    FilledButton button = tester.widget(
+      find.byKey(const Key('weather_search_button')),
+    );
+    expect(button.onPressed, isNull);
+
+    await tester.enterText(
+      find.byKey(const Key('city_search_field')),
+      'London',
+    );
+    await tester.pump();
+
+    button = tester.widget(find.byKey(const Key('weather_search_button')));
+    expect(button.onPressed, isNotNull);
+    await tester.tap(find.byKey(const Key('weather_search_button')));
+    await tester.pump();
+
+    verify(() => cubit.search('London')).called(1);
+  });
+
   testWidgets('success displays the reference weather details', (tester) async {
     final cubit = _mockCubit(
       WeatherState(

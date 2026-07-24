@@ -1,12 +1,11 @@
 {
-  "name": "weather_app",
-  "short_name": "weather_app",
+  "name": "Weather App",
+  "short_name": "Weather",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0175C2",
-  "theme_color": "#0175C2",
-  "description": "A new Flutter project.",
-  "orientation": "portrait-primary",
+  "background_color": "#EAF3FF",
+  "theme_color": "#2C66E7",
+  "description": "Search current weather by city with offline cache support.",
   "prefer_related_applications": false,
   "icons": [
     {

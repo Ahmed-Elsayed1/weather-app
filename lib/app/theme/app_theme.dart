@@ -46,6 +46,10 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xFF1764E8),
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: const Color(0xFF4F66A0),
+          disabledForegroundColor: Colors.white,
           minimumSize: const Size.fromHeight(48),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.medium),
         ),

@@ -9,6 +9,7 @@ class CitySearchForm extends StatelessWidget {
     required this.hint,
     required this.buttonLabel,
     required this.isLoading,
+    required this.loadingQuery,
     required this.onChanged,
     required this.onSubmitted,
     required this.onSearch,
@@ -22,53 +23,62 @@ class CitySearchForm extends StatelessWidget {
   final String buttonLabel;
   final String? errorText;
   final bool isLoading;
+  final String? loadingQuery;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
   final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: controller,
-          builder: (context, value, _) {
-            return TextField(
-              key: const Key('city_search_field'),
-              controller: controller,
-              textInputAction: TextInputAction.search,
-              autocorrect: false,
-              decoration: InputDecoration(
-                labelText: label,
-                hintText: hint,
-                errorText: errorText,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: value.text.isEmpty
-                    ? null
-                    : IconButton(
-                        key: const Key('city_search_clear_button'),
-                        tooltip: MaterialLocalizations.of(context)
-                            .deleteButtonTooltip,
-                        onPressed: () {
-                          controller.clear();
-                          onChanged('');
-                        },
-                        icon: const Icon(Icons.cancel_outlined),
-                      ),
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final normalizedInput = value.text.trim();
+        final isDuplicateRequest = isLoading &&
+            normalizedInput.isNotEmpty &&
+            normalizedInput == loadingQuery;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              textField: true,
+              label: label,
+              child: TextField(
+                key: const Key('city_search_field'),
+                controller: controller,
+                textInputAction: TextInputAction.search,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  hintText: hint,
+                  errorText: errorText,
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: value.text.isEmpty
+                      ? null
+                      : IconButton(
+                          key: const Key('city_search_clear_button'),
+                          tooltip: MaterialLocalizations.of(context)
+                              .deleteButtonTooltip,
+                          onPressed: () {
+                            controller.clear();
+                            onChanged('');
+                          },
+                          icon: const Icon(Icons.cancel_outlined),
+                        ),
+                ),
+                onChanged: onChanged,
+                onSubmitted: isDuplicateRequest ? null : onSubmitted,
               ),
-              onChanged: onChanged,
-              onSubmitted: isLoading ? null : onSubmitted,
-            );
-          },
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        FilledButton(
-          key: const Key('weather_search_button'),
-          onPressed: isLoading ? null : onSearch,
-          child: Text(buttonLabel),
-        ),
-      ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            FilledButton(
+              key: const Key('weather_search_button'),
+              onPressed: isDuplicateRequest ? null : onSearch,
+              child: Text(buttonLabel),
+            ),
+          ],
+        );
+      },
     );
   }
 }

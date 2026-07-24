@@ -42,9 +42,6 @@ class _WeatherPageState extends State<WeatherPage> {
 
   void _submit() {
     final cubit = context.read<WeatherCubit>();
-    if (cubit.state.status == WeatherStatus.loading) {
-      return;
-    }
     FocusScope.of(context).unfocus();
     cubit.search(_cityController.text);
   }
@@ -114,12 +111,14 @@ class _WeatherPageState extends State<WeatherPage> {
                     return DecoratedBox(
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                           colors: [
-                            Color(0xFF2F7DF6),
-                            Color(0xFF0F55D9),
+                            Color(0xFF2C66E7),
+                            Color(0xFF86A8F2),
+                            Color(0xFF84A6F1),
                           ],
+                          stops: [0, 0.5, 1],
                         ),
                       ),
                       child: SafeArea(
@@ -219,6 +218,7 @@ class _WeatherTopArea extends StatelessWidget {
             buttonLabel: localizations.searchButton,
             errorText: fieldError,
             isLoading: isLoading,
+            loadingQuery: state.submittedQuery,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             onSearch: onSearch,

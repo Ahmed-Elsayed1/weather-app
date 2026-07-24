@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import '../../../../core/network/network_client.dart';
 import '../models/weather_api_response.dart';
@@ -30,9 +31,10 @@ final class WeatherApiRemoteDataSource implements WeatherRemoteDataSource {
 
   @override
   Future<WeatherApiResponse> getCurrentWeather(String city) async {
+    final query = city.trim();
     final uri = Uri.parse(
       '$_baseUrl/current.json',
-    ).replace(queryParameters: {'key': _apiKey, 'q': city});
+    ).replace(queryParameters: {'key': _apiKey, 'q': query});
     final response = await _client.get(uri);
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -45,9 +47,21 @@ final class WeatherApiRemoteDataSource implements WeatherRemoteDataSource {
         throw const FormatException('Expected a JSON object.');
       }
       return WeatherApiResponse.fromJson(decoded);
-    } on FormatException {
+    } on FormatException catch (error, stackTrace) {
+      developer.log(
+        'WeatherAPI returned an invalid success payload.',
+        name: 'weather.remote',
+        error: error,
+        stackTrace: stackTrace,
+      );
       throw const WeatherRemoteException(WeatherRemoteFailure.service);
-    } catch (_) {
+    } catch (error, stackTrace) {
+      developer.log(
+        'WeatherAPI response parsing failed unexpectedly.',
+        name: 'weather.remote',
+        error: error,
+        stackTrace: stackTrace,
+      );
       throw const WeatherRemoteException(WeatherRemoteFailure.service);
     }
   }

@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cityNameLabel => 'City name';
 
   @override
-  String get cityNameHint => 'Enter a city, e.g. Cairo';
+  String get cityNameHint => 'Enter city name';
 
   @override
   String get searchButton => 'Search';

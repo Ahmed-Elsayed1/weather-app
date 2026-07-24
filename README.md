@@ -12,6 +12,10 @@ weather service is unavailable.
 
 This repository is a single Flutter application.
 
+## Screenshot
+
+![Weather App initial search screen](docs/screenshots/weather-app.png)
+
 ## Requirements
 
 - Flutter 3.29.3 through FVM, or a compatible Flutter SDK on `PATH`
@@ -40,8 +44,12 @@ flutter run --dart-define=WEATHER_API_KEY=<your_key>
 ```
 
 `WEATHER_API_KEY` is required and has no source-code default. The key shown in
-the assessment PDF is intentionally not committed to this repository; provide
-it at build or run time with `--dart-define`.
+the assessment PDF must not be copied into source code; provide a valid key at
+build or run time with `--dart-define`.
+
+The tracked VS Code launch profile prompts for the key and masks the value
+instead of storing it. Any credential previously exposed in Git history must be
+revoked and replaced before the repository is shared.
 
 ## App Flow
 
@@ -93,6 +101,12 @@ UI -> WeatherCubit -> Use case -> WeatherRepository
 WeatherAPI-specific JSON, HTTP handling, and cache mapping stay in the data
 layer. The domain layer exposes API-independent weather values and typed
 failures for invalid city, network failure, and service failure.
+
+This project uses a single Flutter package with feature-first Clean
+Architecture. Separate packages and monorepo tooling were intentionally
+avoided because the assessment contains one bounded feature. The structure
+preserves separation of concerns, testability, and maintainability without
+introducing unnecessary complexity.
 
 ## WeatherAPI
 
@@ -153,10 +167,24 @@ Content is scrollable, keyboard-safe, and constrained to a maximum app surface
 width of 600 pixels. The layout is intended to work on compact phones,
 landscape orientation, tablets, wide windows, and increased text scale.
 
+## Deliberate Tradeoffs
+
+- Cubit, constructor injection, and two focused use cases preserve clear
+  boundaries without a service locator, routing package, or generic base
+  classes.
+- SQLite is retained because the project already has a small, tested one-row
+  cache and deterministic migrations. No unrelated tables or database
+  abstractions are introduced.
+- Invalid-city, network, and service failures are the only public failure
+  categories because they are the distinctions that change user feedback.
+- The submitted runtime is mobile-first. Desktop and web dimensions are
+  verified as responsive widget viewports; the existing SQLite runtime remains
+  the persistence target on supported mobile platforms.
+
 ## Quality Checks
 
 ```bash
-fvm dart format . --set-exit-if-changed
+fvm dart format --output=none --set-exit-if-changed .
 fvm flutter analyze
 fvm flutter test
 fvm flutter build apk --debug --dart-define=WEATHER_API_KEY=review-test-key

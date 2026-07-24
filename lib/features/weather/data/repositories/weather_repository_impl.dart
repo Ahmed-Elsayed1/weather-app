@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import '../../../../core/error/network_exception.dart';
 import '../../../../core/error/weather_failure.dart';
 import '../../domain/entities/current_weather.dart';
@@ -27,8 +29,14 @@ final class WeatherRepositoryImpl implements WeatherRepository {
 
       try {
         await _localDataSource.cacheWeather(weather);
-      } catch (_) {
+      } catch (error, stackTrace) {
         // Live weather remains useful even when the optional cache write fails.
+        developer.log(
+          'Fresh weather could not be written to the local cache.',
+          name: 'weather.repository',
+          error: error,
+          stackTrace: stackTrace,
+        );
       }
 
       return WeatherResult.fresh(weather);
@@ -39,7 +47,13 @@ final class WeatherRepositoryImpl implements WeatherRepository {
         return const WeatherResult.failure(WeatherFailure.invalidCity);
       }
       return _cachedOrFailure(WeatherFailure.service);
-    } catch (_) {
+    } catch (error, stackTrace) {
+      developer.log(
+        'Unexpected weather repository failure.',
+        name: 'weather.repository',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return _cachedOrFailure(WeatherFailure.service);
     }
   }
@@ -48,7 +62,13 @@ final class WeatherRepositoryImpl implements WeatherRepository {
   Future<CurrentWeather?> getCachedWeather() async {
     try {
       return await _localDataSource.getCachedWeather();
-    } catch (_) {
+    } catch (error, stackTrace) {
+      developer.log(
+        'Cached weather could not be read.',
+        name: 'weather.repository',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return null;
     }
   }

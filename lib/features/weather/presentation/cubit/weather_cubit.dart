@@ -72,7 +72,7 @@ class WeatherCubit extends Cubit<WeatherState> {
       return;
     }
 
-    if (state.status == WeatherStatus.loading) {
+    if (state.status == WeatherStatus.loading && state.submittedQuery == city) {
       return;
     }
 
