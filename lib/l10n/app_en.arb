@@ -2,7 +2,7 @@
   "@@locale": "en",
   "appTitle": "Weather App",
   "cityNameLabel": "City name",
-  "cityNameHint": "Enter a city, e.g. Cairo",
+  "cityNameHint": "Enter city name",
   "searchButton": "Search",
   "emptyCityError": "Please enter a city name.",
   "emptyStateTitle": "Search for a city",

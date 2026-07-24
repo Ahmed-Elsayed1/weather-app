@@ -43,6 +43,17 @@ class WeatherEmptyView extends StatelessWidget {
                 height: 150,
                 fit: BoxFit.contain,
                 excludeFromSemantics: true,
+                errorBuilder: (context, error, stackTrace) {
+                  return const SizedBox(
+                    height: 150,
+                    child: Icon(
+                      Icons.cloud_outlined,
+                      key: Key('weather_search_illustration_fallback'),
+                      size: 92,
+                      color: Color(0xFF2F7DF6),
+                    ),
+                  );
+                },
               ),
             ),
           ),

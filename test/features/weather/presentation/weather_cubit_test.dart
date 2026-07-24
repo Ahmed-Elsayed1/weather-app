@@ -221,4 +221,30 @@ void main() {
 
     await cubit.close();
   });
+
+  test('a newer city search wins over an older in-flight request', () async {
+    final cairoResponse = Completer<WeatherResult>();
+    final londonResponse = Completer<WeatherResult>();
+    when(
+      () => getCurrentWeather('Cairo'),
+    ).thenAnswer((_) => cairoResponse.future);
+    when(
+      () => getCurrentWeather('London'),
+    ).thenAnswer((_) => londonResponse.future);
+    final cubit = buildCubit();
+
+    final cairoRequest = cubit.search('Cairo');
+    await Future<void>.delayed(Duration.zero);
+    final londonRequest = cubit.search('London');
+    londonResponse.complete(WeatherResult.fresh(londonWeather));
+    await londonRequest;
+    cairoResponse.complete(WeatherResult.fresh(cairoWeather));
+    await cairoRequest;
+
+    expect(cubit.state.status, WeatherStatus.success);
+    expect(cubit.state.weather, londonWeather);
+    expect(cubit.state.submittedQuery, 'London');
+
+    await cubit.close();
+  });
 }

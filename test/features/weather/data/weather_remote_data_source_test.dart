@@ -30,6 +30,17 @@ void main() {
     expect(uri.queryParameters, {'key': 'test-key', 'q': 'New Cairo'});
   });
 
+  test('trims and safely encodes a non-ASCII city query', () async {
+    client.response = _successResponse();
+
+    await dataSource.getCurrentWeather('  München  ');
+
+    final uri = client.lastUri;
+    expect(uri, isNotNull);
+    expect(uri!.queryParameters['q'], 'München');
+    expect(uri.toString(), contains('M%C3%BCnchen'));
+  });
+
   test('maps the required response and normalizes the icon URL', () async {
     client.response = _successResponse();
 

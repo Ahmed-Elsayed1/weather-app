@@ -108,7 +108,7 @@ abstract class AppLocalizations {
   /// No description provided for @cityNameHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter a city, e.g. Cairo'**
+  /// **'Enter city name'**
   String get cityNameHint;
 
   /// No description provided for @searchButton.

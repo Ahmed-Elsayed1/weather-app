@@ -136,6 +136,7 @@ void main() {
 
     expect(result, const WeatherResult.failure(WeatherFailure.invalidCity));
     verifyNever(() => localDataSource.getCachedWeather());
+    verifyNever(() => localDataSource.cacheWeather(any()));
   });
 
   test('service failure is mapped and uses cache when available', () async {
@@ -149,5 +150,28 @@ void main() {
     final result = await repository.getCurrentWeather('Cairo');
 
     expect(result, WeatherResult.cached(cachedWeather, WeatherFailure.service));
+  });
+
+  test('corrupt cache falls back to the original network failure', () async {
+    when(
+      () => remoteDataSource.getCurrentWeather('Cairo'),
+    ).thenThrow(const NetworkException());
+    when(
+      () => localDataSource.getCachedWeather(),
+    ).thenThrow(const FormatException('Invalid cached weather data.'));
+
+    final result = await repository.getCurrentWeather('Cairo');
+
+    expect(result, const WeatherResult.failure(WeatherFailure.network));
+  });
+
+  test('corrupt startup cache is treated as unavailable', () async {
+    when(
+      () => localDataSource.getCachedWeather(),
+    ).thenThrow(const FormatException('Invalid cached weather data.'));
+
+    final result = await repository.getCachedWeather();
+
+    expect(result, isNull);
   });
 }
