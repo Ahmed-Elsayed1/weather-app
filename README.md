@@ -47,10 +47,6 @@ flutter run --dart-define=WEATHER_API_KEY=<your_key>
 the assessment PDF must not be copied into source code; provide a valid key at
 build or run time with `--dart-define`.
 
-The tracked VS Code launch profile prompts for the key and masks the value
-instead of storing it. Any credential previously exposed in Git history must be
-revoked and replaced before the repository is shared.
-
 ## App Flow
 
 1. Enter a city name in the visible search field.

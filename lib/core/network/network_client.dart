@@ -27,19 +27,17 @@ final class HttpNetworkClient implements NetworkClient {
     // failure without logging the request URL.
     try {
       return await _client.get(uri).timeout(_requestTimeout);
-    } on TimeoutException catch (error, stackTrace) {
+    } on TimeoutException catch (_, stackTrace) {
       developer.log(
         'Weather request timed out.',
         name: 'weather.network',
-        error: error,
         stackTrace: stackTrace,
       );
       throw const NetworkException();
-    } on http.ClientException catch (error, stackTrace) {
+    } on http.ClientException catch (_, stackTrace) {
       developer.log(
         'Weather request failed before receiving a response.',
         name: 'weather.network',
-        error: error,
         stackTrace: stackTrace,
       );
       throw const NetworkException();
