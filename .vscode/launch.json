@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Weather App",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define=WEATHER_API_KEY=${input:weatherApiKey}"
+      ],
+      "args": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "weatherApiKey",
+      "type": "promptString",
+      "description": "WeatherAPI key",
+      "password": true
+    }
+  ]
+}
