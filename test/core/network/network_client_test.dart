@@ -7,7 +7,11 @@ import 'package:weather_app/core/error/network_exception.dart';
 import 'package:weather_app/core/network/network_client.dart';
 
 void main() {
-  final uri = Uri.parse('https://example.com/weather');
+  final uri = Uri.https(
+    'example.com',
+    '/weather',
+    const {'key': 'test-only-key'},
+  );
 
   test('returns successful HTTP responses', () async {
     final client = HttpNetworkClient(
@@ -25,7 +29,7 @@ void main() {
   test('maps client exceptions to NetworkException', () async {
     final client = HttpNetworkClient(
       client: MockClient((request) async {
-        throw http.ClientException('offline');
+        throw http.ClientException('offline', request.url);
       }),
       requestTimeout: const Duration(seconds: 1),
     );
