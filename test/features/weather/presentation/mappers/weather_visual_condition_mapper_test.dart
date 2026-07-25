@@ -26,6 +26,9 @@ void main() {
     }
 
     test('recognizes every currently published WeatherAPI condition code', () {
+      // Offline snapshot of the official WeatherAPI condition list, verified
+      // on 25 July 2026. Tests must never fetch this list at runtime.
+      // Source: https://www.weatherapi.com/docs/weather_conditions.json
       const publishedCodes = <int>[
         1000,
         1003,

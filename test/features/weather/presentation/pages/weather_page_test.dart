@@ -1,16 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/core/error/weather_failure.dart';
 import 'package:weather_app/features/weather/domain/entities/current_weather.dart';
 import 'package:weather_app/features/weather/domain/use_cases/get_cached_weather.dart';
 import 'package:weather_app/features/weather/domain/use_cases/get_current_weather.dart';
 import 'package:weather_app/features/weather/presentation/cubit/weather_cubit.dart';
-import 'package:weather_app/features/weather/presentation/pages/weather_page.dart';
-import 'package:weather_app/l10n/generated/app_localizations.dart';
+import 'package:weather_app/features/weather/presentation/cubit/weather_state.dart';
+
+import '../../support/weather_widget_harness.dart';
 
 class _MockWeatherCubit extends MockCubit<WeatherState>
     implements WeatherCubit {}
@@ -39,9 +38,9 @@ void main() {
   testWidgets('shows the city field, Search button, and empty state', (
     tester,
   ) async {
-    final cubit = _mockCubit(const WeatherState());
+    final cubit = _mockCubit(const WeatherInitial());
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
 
     expect(find.text('Weather App'), findsOneWidget);
     expect(find.byKey(const Key('city_search_field')), findsOneWidget);
@@ -56,19 +55,28 @@ void main() {
     );
   });
 
-  testWidgets('button and keyboard Search call the same Cubit method', (
+  testWidgets('Search button submits the city through the Cubit', (
     tester,
   ) async {
-    final cubit = _mockCubit(const WeatherState());
+    final cubit = _mockCubit(const WeatherInitial());
     when(() => cubit.search(any())).thenAnswer((_) async {});
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
     await tester.enterText(find.byKey(const Key('city_search_field')), 'Cairo');
     await tester.tap(find.byKey(const Key('weather_search_button')));
     await tester.pump();
 
     verify(() => cubit.search('Cairo')).called(1);
+  });
 
+  testWidgets('keyboard Search submits the city through the Cubit', (
+    tester,
+  ) async {
+    final cubit = _mockCubit(const WeatherInitial());
+    when(() => cubit.search(any())).thenAnswer((_) async {});
+
+    await pumpWeatherPage(tester, cubit: cubit);
+    await tester.enterText(find.byKey(const Key('city_search_field')), 'Cairo');
     await tester.tap(find.byKey(const Key('city_search_field')));
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pump();
@@ -87,7 +95,7 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
     await tester.tap(find.byKey(const Key('weather_search_button')));
     await tester.pump();
 
@@ -113,13 +121,10 @@ void main() {
     tester,
   ) async {
     final cubit = _mockCubit(
-      const WeatherState(
-        status: WeatherStatus.loading,
-        submittedQuery: 'Cairo',
-      ),
+      const WeatherLoading(submittedQuery: 'Cairo'),
     );
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
 
     expect(find.byKey(const Key('city_search_field')), findsOneWidget);
     expect(find.text('Search'), findsOneWidget);
@@ -137,14 +142,11 @@ void main() {
     tester,
   ) async {
     final cubit = _mockCubit(
-      const WeatherState(
-        status: WeatherStatus.loading,
-        submittedQuery: 'Cairo',
-      ),
+      const WeatherLoading(submittedQuery: 'Cairo'),
     );
     when(() => cubit.search(any())).thenAnswer((_) async {});
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
     await tester.enterText(find.byKey(const Key('city_search_field')), 'Cairo');
     await tester.pump();
 
@@ -169,14 +171,13 @@ void main() {
 
   testWidgets('success displays the reference weather details', (tester) async {
     final cubit = _mockCubit(
-      WeatherState(
-        status: WeatherStatus.success,
+      WeatherSuccess(
         weather: weather,
         submittedQuery: 'Cairo',
       ),
     );
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
 
     expect(find.byKey(const Key('current_weather_card')), findsOneWidget);
     expect(find.text('Cairo'), findsOneWidget);
@@ -198,8 +199,7 @@ void main() {
 
   testWidgets('missing icon URL displays a stable fallback', (tester) async {
     final cubit = _mockCubit(
-      WeatherState(
-        status: WeatherStatus.success,
+      WeatherSuccess(
         weather: weather.copyWith(
           conditionCode: -1,
           clearApiIconUrl: true,
@@ -208,23 +208,52 @@ void main() {
       ),
     );
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
 
     expect(find.byKey(const Key('weather_condition_fallback')), findsOneWidget);
   });
+
+  testWidgets(
+    'missing optional weather metrics keep the required result readable',
+    (tester) async {
+      final cubit = _mockCubit(
+        WeatherSuccess(
+          weather: weather.copyWith(
+            clearCountry: true,
+            clearFeelsLikeCelsius: true,
+            clearHumidityPercent: true,
+            clearWindKph: true,
+            clearPressureMb: true,
+            clearObservedAt: true,
+          ),
+          submittedQuery: 'Cairo',
+        ),
+      );
+
+      await pumpWeatherPage(tester, cubit: cubit);
+
+      expect(find.byKey(const Key('current_weather_card')), findsOneWidget);
+      expect(find.text('Sunny'), findsOneWidget);
+      expect(find.text('Humidity'), findsNothing);
+      expect(find.text('Wind'), findsNothing);
+      expect(find.text('Pressure'), findsNothing);
+      expect(find.textContaining('Feels like'), findsNothing);
+      expect(find.text('Last updated'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('invalid city displays attempted-city guidance', (
     tester,
   ) async {
     final cubit = _mockCubit(
-      const WeatherState(
-        status: WeatherStatus.error,
+      const WeatherError(
         failure: WeatherFailure.invalidCity,
         submittedQuery: 'Nnnnnn',
       ),
     );
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
 
     expect(find.text('City not found'), findsOneWidget);
     expect(
@@ -244,14 +273,13 @@ void main() {
 
   testWidgets('network failure displays a Retry action', (tester) async {
     final cubit = _mockCubit(
-      const WeatherState(
-        status: WeatherStatus.error,
+      const WeatherError(
         failure: WeatherFailure.network,
         submittedQuery: 'Cairo',
       ),
     );
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
 
     expect(find.text('Request failed'), findsOneWidget);
     expect(
@@ -267,14 +295,13 @@ void main() {
     tester,
   ) async {
     final cubit = _mockCubit(
-      const WeatherState(
-        status: WeatherStatus.error,
+      const WeatherError(
         failure: WeatherFailure.service,
         submittedQuery: 'Cairo',
       ),
     );
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
 
     expect(find.text('Weather unavailable'), findsOneWidget);
     expect(
@@ -288,14 +315,13 @@ void main() {
     tester,
   ) async {
     final cubit = _mockCubit(
-      const WeatherState(
-        status: WeatherStatus.error,
+      const WeatherError(
         failure: WeatherFailure.network,
         submittedQuery: 'Cairo',
       ),
     );
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
     await tester.tap(find.byKey(const Key('weather_retry_button')));
     await tester.pump();
 
@@ -306,15 +332,14 @@ void main() {
     tester,
   ) async {
     final cubit = _mockCubit(
-      WeatherState(
-        status: WeatherStatus.cachedSuccess,
+      WeatherCachedFallback(
         weather: weather,
         failure: WeatherFailure.network,
         submittedQuery: 'Cairo',
       ),
     );
 
-    await _pumpPage(tester, cubit);
+    await pumpWeatherPage(tester, cubit: cubit);
 
     expect(find.byKey(const Key('cached_weather_banner')), findsOneWidget);
     expect(find.text('Offline Mode'), findsOneWidget);
@@ -334,8 +359,7 @@ void main() {
   ]) {
     testWidgets('does not overflow on ${testCase.name}', (tester) async {
       final cubit = _mockCubit(
-        WeatherState(
-          status: WeatherStatus.success,
+        WeatherSuccess(
           weather: weather.copyWith(
             cityName: 'A Very Long Example City Name That Must Wrap',
             description:
@@ -345,9 +369,9 @@ void main() {
         ),
       );
 
-      await _pumpPage(
+      await pumpWeatherPage(
         tester,
-        cubit,
+        cubit: cubit,
         surfaceSize: testCase.size,
         textScale: testCase.textScale,
       );
@@ -365,34 +389,4 @@ _MockWeatherCubit _mockCubit(WeatherState state) {
   when(() => cubit.clearInputValidation()).thenReturn(null);
   when(() => cubit.retry()).thenAnswer((_) async {});
   return cubit;
-}
-
-Future<void> _pumpPage(
-  WidgetTester tester,
-  WeatherCubit cubit, {
-  Size surfaceSize = const Size(800, 700),
-  double textScale = 1,
-}) async {
-  await tester.binding.setSurfaceSize(surfaceSize);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
-
-  await tester.pumpWidget(
-    BlocProvider<WeatherCubit>.value(
-      value: cubit,
-      child: MaterialApp(
-        theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) {
-          final mediaQuery = MediaQuery.of(context);
-          return MediaQuery(
-            data: mediaQuery.copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
-          );
-        },
-        home: const WeatherPage(),
-      ),
-    ),
-  );
-  await tester.pump();
 }

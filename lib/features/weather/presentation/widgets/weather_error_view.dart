@@ -93,6 +93,7 @@ class WeatherErrorView extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: AppSpacing.md),
         if (tipTitleValue != null && tipMessageValue != null)
           WeatherNotice(
             title: tipTitleValue,

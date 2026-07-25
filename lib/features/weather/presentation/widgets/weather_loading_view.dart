@@ -59,6 +59,7 @@ class WeatherLoadingView extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: AppSpacing.md),
         WeatherNotice(
           title: tipTitle,
           message: tipMessage,

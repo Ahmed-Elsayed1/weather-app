@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:weather_app/features/weather/presentation/cubit/weather_state.dart';
 
 import '../../../../app/theme/theme.dart';
 import '../../../../core/error/error.dart';
 import '../../../../l10n/l10n.dart';
-import '../cubit/cubit.dart';
 import 'cached_weather_banner.dart';
 import 'city_search_form.dart';
 
@@ -30,7 +30,11 @@ class WeatherTopArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final showCachedBanner = state.status == WeatherStatus.cachedSuccess;
+    final currentState = state;
+    String? loadingQuery;
+    if (currentState is WeatherLoading) {
+      loadingQuery = currentState.submittedQuery;
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -42,10 +46,18 @@ class WeatherTopArea extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (showCachedBanner)
+          if (currentState is WeatherCachedOnStartup)
             CachedWeatherBanner(
-              title: _cachedTitle(localizations, state.failure),
-              message: _cachedMessage(localizations, state.failure),
+              title: localizations.savedDataTitle,
+              message: localizations.cachedStartupMessage,
+            )
+          else if (currentState is WeatherCachedFallback)
+            CachedWeatherBanner(
+              title: localizations.offlineModeTitle,
+              message: _cachedFallbackMessage(
+                localizations,
+                currentState.failure,
+              ),
             )
           else
             Text(
@@ -64,7 +76,7 @@ class WeatherTopArea extends StatelessWidget {
             buttonLabel: localizations.searchButton,
             errorText: fieldError,
             isLoading: isLoading,
-            loadingQuery: state.submittedQuery,
+            loadingQuery: loadingQuery,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             onSearch: onSearch,
@@ -74,25 +86,13 @@ class WeatherTopArea extends StatelessWidget {
     );
   }
 
-  String _cachedMessage(
+  String _cachedFallbackMessage(
     AppLocalizations localizations,
-    WeatherFailure? failure,
+    WeatherFailure failure,
   ) {
-    if (failure == WeatherFailure.service) {
-      return localizations.cachedServiceMessage;
-    }
     if (failure == WeatherFailure.network) {
       return localizations.cachedOfflineMessage;
     }
-    return localizations.cachedStartupMessage;
-  }
-
-  String _cachedTitle(
-    AppLocalizations localizations,
-    WeatherFailure? failure,
-  ) {
-    return failure == null
-        ? localizations.savedDataTitle
-        : localizations.offlineModeTitle;
+    return localizations.cachedServiceMessage;
   }
 }

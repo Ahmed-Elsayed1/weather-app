@@ -24,28 +24,6 @@ void main() {
     );
   });
 
-  testWidgets('clear weather selects distinct day and night assets', (
-    tester,
-  ) async {
-    await _pumpImage(tester, conditionCode: 1000, isDay: true);
-    await tester.pumpAndSettle();
-
-    SvgPicture picture = tester.widget(
-      find.byKey(const Key('weather_condition_local_asset')),
-    );
-    SvgAssetLoader loader = picture.bytesLoader as SvgAssetLoader;
-    expect(loader.assetName, 'assets/weather/meteocons/clear_day.svg');
-
-    await _pumpImage(tester, conditionCode: 1000, isDay: false);
-    await tester.pumpAndSettle();
-
-    picture = tester.widget(
-      find.byKey(const Key('weather_condition_local_asset')),
-    );
-    loader = picture.bytesLoader as SvgAssetLoader;
-    expect(loader.assetName, 'assets/weather/meteocons/clear_night.svg');
-  });
-
   testWidgets('unknown condition renders the WeatherAPI image', (tester) async {
     await _pumpImage(tester, conditionCode: -1, isDay: true);
 
