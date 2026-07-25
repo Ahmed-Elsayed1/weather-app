@@ -27,7 +27,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyStateTitle => 'Search for a city';
 
   @override
-  String get emptyInstruction => 'Enter a city name to see the current weather.';
+  String get emptyInstruction =>
+      'Enter a city name to see the current weather.';
 
   @override
   String get searchIllustrationLabel => 'Weather search illustration';
@@ -42,7 +43,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tipTitle => 'Tip';
 
   @override
-  String get loadingTipMessage => 'Make sure the city name is spelled correctly.';
+  String get loadingTipMessage =>
+      'Make sure the city name is spelled correctly.';
 
   @override
   String get invalidCityTitle => 'City not found';
@@ -56,19 +58,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidCityGuidance => 'Please check the spelling and try again.';
 
   @override
-  String get invalidCityTipMessage => 'Try a valid city name like Cairo, London, New York.';
+  String get invalidCityTipMessage =>
+      'Try a valid city name like Cairo, London, New York.';
 
   @override
   String get networkErrorTitle => 'Request failed';
 
   @override
-  String get networkError => 'Unable to load weather. Check your internet connection and try again.';
+  String get networkError =>
+      'Unable to load weather. Check your internet connection and try again.';
 
   @override
   String get serviceErrorTitle => 'Weather unavailable';
 
   @override
-  String get serviceError => 'The weather service is unavailable. Please try again.';
+  String get serviceError =>
+      'The weather service is unavailable. Please try again.';
 
   @override
   String get retryButton => 'Retry';
@@ -95,7 +100,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cachedOfflineMessage => 'Showing last saved data';
 
   @override
-  String get cachedServiceMessage => 'Showing last saved data while the service is unavailable';
+  String get cachedServiceMessage =>
+      'Showing last saved data while the service is unavailable';
 
   @override
   String get dataUpdatedTitle => 'Data updated';

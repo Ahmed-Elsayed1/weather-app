@@ -1,34 +1,8 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/error/error.dart';
 import '../../domain/domain.dart';
-
-enum WeatherStatus {
-  initial,
-  loading,
-  success,
-  invalidInput,
-  error,
-  cachedSuccess,
-}
-
-final class WeatherState extends Equatable {
-  const WeatherState({
-    this.status = WeatherStatus.initial,
-    this.weather,
-    this.failure,
-    this.submittedQuery,
-  });
-
-  final WeatherStatus status;
-  final CurrentWeather? weather;
-  final WeatherFailure? failure;
-  final String? submittedQuery;
-
-  @override
-  List<Object?> get props => [status, weather, failure, submittedQuery];
-}
+import 'weather_state.dart';
 
 class WeatherCubit extends Cubit<WeatherState> {
   WeatherCubit({
@@ -36,7 +10,7 @@ class WeatherCubit extends Cubit<WeatherState> {
     required GetCachedWeather getCachedWeather,
   })  : _getCurrentWeather = getCurrentWeather,
         _getCachedWeather = getCachedWeather,
-        super(const WeatherState());
+        super(const WeatherInitial());
 
   final GetCurrentWeather _getCurrentWeather;
   final GetCachedWeather _getCachedWeather;
@@ -53,11 +27,7 @@ class WeatherCubit extends Cubit<WeatherState> {
       return;
     }
     emit(
-      WeatherState(
-        status: WeatherStatus.cachedSuccess,
-        weather: cachedWeather,
-        submittedQuery: cachedWeather.cityName,
-      ),
+      WeatherCachedOnStartup(weather: cachedWeather),
     );
   }
 
@@ -65,17 +35,18 @@ class WeatherCubit extends Cubit<WeatherState> {
     final city = input.trim();
     if (city.isEmpty) {
       _operationId++;
-      emit(const WeatherState(status: WeatherStatus.invalidInput));
+      emit(const WeatherInvalidInput());
       return;
     }
 
-    if (state.status == WeatherStatus.loading && state.submittedQuery == city) {
+    final currentState = state;
+    if (currentState is WeatherLoading && currentState.submittedQuery == city) {
       return;
     }
 
     _lastValidCity = city;
     final operationId = ++_operationId;
-    emit(WeatherState(status: WeatherStatus.loading, submittedQuery: city));
+    emit(WeatherLoading(submittedQuery: city));
 
     try {
       final result = await _getCurrentWeather(city);
@@ -85,26 +56,34 @@ class WeatherCubit extends Cubit<WeatherState> {
 
       switch (result.type) {
         case WeatherResultType.fresh:
-          emit(
-            WeatherState(
-              status: WeatherStatus.success,
-              weather: result.weather,
-              submittedQuery: city,
-            ),
-          );
+          final weather = result.weather;
+          if (weather == null) {
+            emit(
+              WeatherError(
+                failure: WeatherFailure.service,
+                submittedQuery: city,
+              ),
+            );
+            return;
+          }
+          emit(WeatherSuccess(weather: weather, submittedQuery: city));
         case WeatherResultType.cached:
+          final weather = result.weather;
+          final failure = result.failure ?? WeatherFailure.service;
+          if (weather == null || failure == WeatherFailure.invalidCity) {
+            emit(WeatherError(failure: failure, submittedQuery: city));
+            return;
+          }
           emit(
-            WeatherState(
-              status: WeatherStatus.cachedSuccess,
-              weather: result.weather,
-              failure: result.failure,
+            WeatherCachedFallback(
+              weather: weather,
+              failure: failure,
               submittedQuery: city,
             ),
           );
         case WeatherResultType.failure:
           emit(
-            WeatherState(
-              status: WeatherStatus.error,
+            WeatherError(
               failure: result.failure ?? WeatherFailure.service,
               submittedQuery: city,
             ),
@@ -113,8 +92,7 @@ class WeatherCubit extends Cubit<WeatherState> {
     } catch (_) {
       if (_canEmit(operationId)) {
         emit(
-          WeatherState(
-            status: WeatherStatus.error,
+          WeatherError(
             failure: WeatherFailure.service,
             submittedQuery: city,
           ),
@@ -124,8 +102,8 @@ class WeatherCubit extends Cubit<WeatherState> {
   }
 
   void clearInputValidation() {
-    if (state.status == WeatherStatus.invalidInput) {
-      emit(const WeatherState());
+    if (state is WeatherInvalidInput) {
+      emit(const WeatherInitial());
     }
   }
 

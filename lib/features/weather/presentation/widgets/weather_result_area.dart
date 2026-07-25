@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:weather_app/features/weather/presentation/cubit/weather_state.dart';
 
 import '../../../../core/error/error.dart';
 import '../../../../l10n/l10n.dart';
-import '../cubit/cubit.dart';
+import '../../domain/entities/current_weather.dart';
 import 'current_weather_card.dart';
 import 'weather_empty_view.dart';
 import 'weather_error_view.dart';
@@ -24,8 +25,8 @@ class WeatherResultArea extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
 
-    switch (state.status) {
-      case WeatherStatus.loading:
+    switch (state) {
+      case WeatherLoading():
         return Semantics(
           label: localizations.loadingWeather,
           child: WeatherLoadingView(
@@ -35,18 +36,21 @@ class WeatherResultArea extends StatelessWidget {
             tipMessage: localizations.loadingTipMessage,
           ),
         );
-      case WeatherStatus.success:
+      case WeatherSuccess(:final weather):
         return _weatherCard(
+          weather,
           localizations.dataUpdatedTitle,
           localizations.dataUpdatedMessage,
           WeatherNoticeStyle.success,
         );
-      case WeatherStatus.cachedSuccess:
-        return _cachedWeatherCard(context);
-      case WeatherStatus.error:
-        return _errorView(context);
-      case WeatherStatus.invalidInput:
-      case WeatherStatus.initial:
+      case WeatherCachedOnStartup(:final weather):
+        return _cachedWeatherCard(context, weather);
+      case WeatherCachedFallback(:final weather):
+        return _cachedWeatherCard(context, weather);
+      case final WeatherError error:
+        return _errorView(context, error);
+      case WeatherInvalidInput():
+      case WeatherInitial():
         return Center(
           child: SingleChildScrollView(
             child: WeatherEmptyView(
@@ -59,12 +63,10 @@ class WeatherResultArea extends StatelessWidget {
     }
   }
 
-  Widget _cachedWeatherCard(BuildContext context) {
-    final weather = state.weather;
-    if (weather == null) {
-      return const SizedBox.shrink();
-    }
-
+  Widget _cachedWeatherCard(
+    BuildContext context,
+    CurrentWeather weather,
+  ) {
     final localizations = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final timestamp = DateFormat.yMMMd(
@@ -82,15 +84,11 @@ class WeatherResultArea extends StatelessWidget {
   }
 
   Widget _weatherCard(
+    CurrentWeather weather,
     String noticeTitle,
     String noticeMessage,
     WeatherNoticeStyle noticeStyle,
   ) {
-    final weather = state.weather;
-    if (weather == null) {
-      return const SizedBox.shrink();
-    }
-
     return CurrentWeatherCard(
       weather: weather,
       noticeTitle: noticeTitle,
@@ -99,15 +97,15 @@ class WeatherResultArea extends StatelessWidget {
     );
   }
 
-  Widget _errorView(BuildContext context) {
+  Widget _errorView(BuildContext context, WeatherError error) {
     final localizations = AppLocalizations.of(context);
-    final failure = state.failure;
+    final failure = error.failure;
     final isInvalidCity = failure == WeatherFailure.invalidCity;
 
     return WeatherErrorView(
       title: _failureTitle(localizations, failure),
       message: isInvalidCity
-          ? localizations.invalidCityError(state.submittedQuery ?? '')
+          ? localizations.invalidCityError(error.submittedQuery)
           : _failureMessage(localizations, failure),
       secondaryMessage:
           isInvalidCity ? localizations.invalidCityGuidance : null,
@@ -118,15 +116,14 @@ class WeatherResultArea extends StatelessWidget {
     );
   }
 
-  bool _isRetryable(WeatherFailure? failure) {
+  bool _isRetryable(WeatherFailure failure) {
     return failure == WeatherFailure.network ||
-        failure == WeatherFailure.service ||
-        failure == null;
+        failure == WeatherFailure.service;
   }
 
   String _failureTitle(
     AppLocalizations localizations,
-    WeatherFailure? failure,
+    WeatherFailure failure,
   ) {
     switch (failure) {
       case WeatherFailure.invalidCity:
@@ -134,14 +131,13 @@ class WeatherResultArea extends StatelessWidget {
       case WeatherFailure.network:
         return localizations.networkErrorTitle;
       case WeatherFailure.service:
-      case null:
         return localizations.serviceErrorTitle;
     }
   }
 
   String _failureMessage(
     AppLocalizations localizations,
-    WeatherFailure? failure,
+    WeatherFailure failure,
   ) {
     switch (failure) {
       case WeatherFailure.invalidCity:
@@ -149,7 +145,6 @@ class WeatherResultArea extends StatelessWidget {
       case WeatherFailure.network:
         return localizations.networkError;
       case WeatherFailure.service:
-      case null:
         return localizations.serviceError;
     }
   }

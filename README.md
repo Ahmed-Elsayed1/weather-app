@@ -202,8 +202,19 @@ landscape orientation, tablets, wide windows, and increased text scale.
 fvm dart format --output=none --set-exit-if-changed .
 fvm flutter analyze
 fvm flutter test
+fvm flutter test --coverage
+fvm dart run tool/verify_coverage.dart coverage/lcov.info
 fvm flutter build apk --debug --dart-define=WEATHER_API_KEY=review-test-key
 ```
 
 Tests use mocked HTTP responses and deterministic timestamps. They do not call
-the live WeatherAPI service.
+the live WeatherAPI service. The coverage gate requires at least 90% aggregate
+coverage for non-generated testable code and at least 80% for each critical
+weather path.
+
+Regenerate the responsive weather-state golden files only after an intentional UI
+change:
+
+```bash
+fvm flutter test --update-goldens test/features/weather/presentation/weather_state_golden_test.dart
+```

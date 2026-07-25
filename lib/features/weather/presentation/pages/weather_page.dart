@@ -40,7 +40,7 @@ class _WeatherPageState extends State<WeatherPage> {
 
   void _retry() {
     final cubit = context.read<WeatherCubit>();
-    if (cubit.state.status == WeatherStatus.loading) {
+    if (cubit.state is WeatherLoading) {
       return;
     }
     FocusScope.of(context).unfocus();
@@ -50,22 +50,14 @@ class _WeatherPageState extends State<WeatherPage> {
   void _syncControllerText(WeatherState state) {
     // Startup cache loading may populate an untouched field, but must never
     // replace text that the user has already started editing.
-    final weather = state.weather;
-    final shouldUseCachedCity = state.status == WeatherStatus.cachedSuccess &&
-        weather != null &&
-        !_hasUserEdited &&
-        _cityController.text.trim().isEmpty;
-    final submittedQuery = state.submittedQuery;
-    final shouldUseSubmittedQuery = submittedQuery != null &&
-        submittedQuery.isNotEmpty &&
-        !_hasUserEdited &&
-        _cityController.text.trim().isEmpty;
-
     String? nextText;
-    if (shouldUseCachedCity) {
-      nextText = weather.cityName;
-    } else if (shouldUseSubmittedQuery) {
-      nextText = submittedQuery;
+    if (!_hasUserEdited && _cityController.text.trim().isEmpty) {
+      if (state is WeatherCachedOnStartup) {
+        nextText = state.weather.cityName;
+      } else if (state is WeatherQueryState &&
+          state.submittedQuery.isNotEmpty) {
+        nextText = state.submittedQuery;
+      }
     }
 
     if (nextText == null || nextText == _cityController.text) {
@@ -96,11 +88,10 @@ class _WeatherPageState extends State<WeatherPage> {
                 child: BlocConsumer<WeatherCubit, WeatherState>(
                   listener: (context, state) => _syncControllerText(state),
                   builder: (context, state) {
-                    final isLoading = state.status == WeatherStatus.loading;
-                    final fieldError =
-                        state.status == WeatherStatus.invalidInput
-                            ? localizations.emptyCityError
-                            : null;
+                    final isLoading = state is WeatherLoading;
+                    final fieldError = state is WeatherInvalidInput
+                        ? localizations.emptyCityError
+                        : null;
 
                     return DecoratedBox(
                       decoration: const BoxDecoration(

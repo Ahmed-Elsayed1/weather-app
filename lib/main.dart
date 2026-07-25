@@ -9,5 +9,10 @@ Future<void> main() async {
   final config = AppConfig.fromEnvironment();
   final dependencies = await AppDependencies.create(config);
 
-  runApp(WeatherApp(dependencies: dependencies));
+  runApp(
+    WeatherApp(
+      weatherCubit: dependencies.weatherCubit,
+      disposeDependencies: dependencies.dispose,
+    ),
+  );
 }
